@@ -951,24 +951,45 @@ cdef class CBS(_AbsMAPF):
 
 cdef class GCBS(_AbsMAPF):
     """
-    Greedy Conflict Based Search
-    Fast and complete but not optimal
+    Greedy Conflict-Based Search (GCBS) algorithm for multi-agent pathfinding.
+
+    GCBS uses the two-level search framework of :class:`~w9_pathfinding.mapf.CBS`.
+
+    1. High-level search. Performs a best-first search over the Constraint Tree (CT),
+    prioritizing nodes with fewer conflicting agent pairs.
+
+    2. Low-level search. The same as in CBS. Uses
+    :class:`~w9_pathfinding.mapf.SpaceTimeAStar` to plan individual paths that
+    satisfy the constraints at each CT node.
+
+    This algorithm is **complete, but not optimal**. GCBS often finds a
+    solution faster than CBS.
+
+    Parameters
+    ----------
+    env : Environment
+        The environment in which to search for paths.
+    seed : int, optional, default None
+        Seed for the solver's internal random number generator. Setting the seed
+        makes the results reproducible for the same input.
+
+        The seed only affects the solver behavior when `disjoint_splitting=True`.
+
+    References
+    ----------
+    - Barer et al. 2014 Sub-optimal Variants of the Conflict-Based Search Algorithm
+      for the Multi-Agent Pathfinding Problem
     """
 
     cdef cdefs.GCBS* _obj
 
     def __cinit__(self, _Env env, seed=None):
         self.env = env
-        self._obj = new cdefs.GCBS(
-            env._baseobj,
-            self._to_cpp_seed(seed)
-        )
+        self._obj = new cdefs.GCBS(env._baseobj, self._to_cpp_seed(seed))
         self._baseobj = self._obj
 
     def __dealloc__(self):
-        if self._obj != NULL:
-            del self._obj
-            self._obj = NULL
+        del self._obj
 
     @property
     def num_generated_nodes(self) -> int:
@@ -1042,7 +1063,7 @@ cdef class GCBS(_AbsMAPF):
             If the time limit is exceeded, a `RuntimeError` is raised.
 
         disjoint_splitting : bool, default=True
-            If `True`, enables disjoint splitting to improve CBS efficiency and performance.
+            If `True`, enables disjoint splitting to improve GCBS efficiency and performance.
             If `False`, standard collision splitting is used.
 
         reservation_table : ReservationTable, optional
