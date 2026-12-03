@@ -7,12 +7,12 @@ from tests.factory import GridFactory
 
 COMPLETE_ALGORITHMS = [
     {
-        "name": "CBS (disjoint_splitting=False)",
+        "name": "CBS(disjoint_splitting=False)",
         "class": mapf.CBS,
         "params": {"disjoint_splitting": False},
     },
     {
-        "name": "CBS (disjoint_splitting=True)",
+        "name": "CBS(disjoint_splitting=True)",
         "class": mapf.CBS,
         "params": {"disjoint_splitting": True},
     },
@@ -41,6 +41,16 @@ COMPLETE_ALGORITHMS = [
 MAPF_ALGORITHMS = [
     {"name": "HCA*", "class": mapf.HCAStar},
     {"name": "WHCA*", "class": mapf.WHCAStar},
+    {
+        "name": "GCBS(disjoint_splitting=False)",
+        "class": mapf.GCBS,
+        "params": {"disjoint_splitting": False},
+    },
+    {
+        "name": "GCBS(disjoint_splitting=True)",
+        "class": mapf.GCBS,
+        "params": {"disjoint_splitting": True},
+    },
 ] + COMPLETE_ALGORITHMS
 
 
