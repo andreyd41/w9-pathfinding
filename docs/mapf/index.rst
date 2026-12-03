@@ -26,6 +26,10 @@ with one another.
      - :ref:`CBS`
      - True
      - True
+   * - Greedy Conflict Based Search
+     - :ref:`GCBS`
+     - False
+     - True
    * - Increasing Cost Tree Search
      - :ref:`ICTS`
      - | True (only in an
@@ -46,5 +50,6 @@ with one another.
    HCAStar
    WHCAStar
    CBS
+   GCBS
    ICTS
    MultiAgentAStar
