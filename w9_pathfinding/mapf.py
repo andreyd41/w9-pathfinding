@@ -8,4 +8,5 @@ from .bindings.mapf import (
     GCBS,
     ICTS,
     MultiAgentAStar,
+    PIBT,
 )

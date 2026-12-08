@@ -593,6 +593,19 @@ cdef class _AbsMAPF():
     def __repr__(self):
         return f"{self.__class__.__name__}(env={self.env})"
 
+    @staticmethod
+    def _to_cpp_seed(seed):
+        """
+        Convert a Python seed value to the C++ representation.
+        """
+        if seed is None:
+            return -1
+        if not isinstance(seed, int):
+            raise TypeError("Seed must be an integer or None")
+        if seed < 0:
+            raise ValueError("Seed must be None or a non-negative integer")
+        return seed
+
     cdef cdefs.ReservationTable* _to_crt(self, ReservationTable reservation_table):
         """
         Convert a Python ReservationTable into a C++ object pointer,
@@ -862,19 +875,6 @@ cdef class CBS(_AbsMAPF):
         """
         return self._obj.num_closed_nodes
 
-    @staticmethod
-    def _to_cpp_seed(seed):
-        """
-        Convert a Python seed value to the C++ representation.
-        """
-        if seed is None:
-            return -1
-        if not isinstance(seed, int):
-            raise TypeError("Seed must be an integer or None")
-        if seed < 0:
-            raise ValueError("Seed must be None or a non-negative integer")
-        return seed
-
     def set_seed(self, seed) -> None:
         """
         Reset the seed for the solver's random number generator.
@@ -1004,19 +1004,6 @@ cdef class GCBS(_AbsMAPF):
         Number of Constraint Tree (CT) nodes expanded (processed) during the last search.
         """
         return self._obj.num_closed_nodes
-
-    @staticmethod
-    def _to_cpp_seed(seed):
-        """
-        Convert a Python seed value to the C++ representation.
-        """
-        if seed is None:
-            return -1
-        if not isinstance(seed, int):
-            raise TypeError("Seed must be an integer or None")
-        if seed < 0:
-            raise ValueError("Seed must be None or a non-negative integer")
-        return seed
 
     def set_seed(self, seed) -> None:
         """
@@ -1296,4 +1283,92 @@ cdef class MultiAgentAStar(_AbsMAPF):
             operator_decomposition,
             self._to_crt(reservation_table),
         )
- 
+
+
+cdef class PIBT(_AbsMAPF):
+    """
+    Priority Inheritance with Backtracking (PIBT) for multi-agent pathfinding.
+
+    PIBT plans one timestep at a time. A blocking agent temporarily inherits
+    the priority of the agent trying to move into its node. If the blocking
+    agent cannot move aside, the requesting agent tries another move.
+
+    Parameters
+    ----------
+    env : Environment
+        The environment in which to search for paths.
+    seed : int or None, default None
+        A non-negative integer sets the initial random state for reproducible
+        results. None uses nondeterministic seeding.
+
+    References
+    ----------
+    Okumura et al. 2022. Priority Inheritance with Backtracking for Iterative
+    Multi-agent Path Finding. Artificial Intelligence (AIJ).
+    """
+
+    cdef cdefs.PIBT* _obj
+
+    def __cinit__(self, _Env env not None, seed=None):
+        self.env = env
+        self._obj = new cdefs.PIBT(env._baseobj, self._to_cpp_seed(seed))
+        self._baseobj = self._obj
+
+    def __dealloc__(self):
+        del self._obj
+
+    def set_seed(self, seed) -> None:
+        """
+        Reset the seed for the solver's random number generator.
+
+        The seed only affects the solver behavior when `disjoint_splitting=True`.
+
+        Parameters
+        ----------
+        seed : int or None
+            Non-negative integer for reproducible results, or None to use
+            nondeterministic behavior.
+        """
+        self._obj.set_seed(self._to_cpp_seed(seed))
+
+    @_mapf
+    def mapf(
+        self,
+        vector[int] starts,
+        vector[int] goals,
+        int max_length=100,
+        ReservationTable reservation_table=None,
+    ):
+        """
+        Find collision-free paths from the start nodes to the goal nodes.
+
+        In a graph, waiting at a node requires a self-loop.
+
+        Parameters
+        ----------
+        starts : list[node]
+            Start nodes, one per agent.
+        goals : list[node]
+            Goal nodes, one per agent. Must be the same length as `starts`.
+        max_length : int, default=100
+            Maximum number of timesteps to plan.
+        reservation_table : ReservationTable, optional
+            Dynamic obstacles to avoid during planning.
+
+        Returns
+        -------
+        list[list[node]]
+            A list of paths, one per agent.
+            If no collision-free paths are found, returns an empty list.
+
+        Raises
+        ------
+        ValueError
+            If the number of `starts` and `goals` is different, or if any node is invalid.
+        """
+        return self._obj.mapf(
+            starts,
+            goals,
+            max_length,
+            self._to_crt(reservation_table),
+        )
