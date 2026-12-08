@@ -40,6 +40,10 @@ with one another.
      - :ref:`MultiAgentAStar`
      - True
      - True
+   * - Priority Inheritance with Backtracking
+     - :ref:`PIBT`
+     - False
+     - False
 
 .. toctree::
    :maxdepth: 1
@@ -53,3 +57,4 @@ with one another.
    GCBS
    ICTS
    MultiAgentAStar
+   PIBT

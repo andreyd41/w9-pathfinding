@@ -737,7 +737,7 @@ cdef class WHCAStar(_AbsMAPF):
     with other agents.
 
     This algorithm is neither optimal nor complete, but it is fast and often
-    works well in practice
+    works well in practice.
 
     Parameters
     ----------
@@ -1292,6 +1292,9 @@ cdef class PIBT(_AbsMAPF):
     PIBT plans one timestep at a time. A blocking agent temporarily inherits
     the priority of the agent trying to move into its node. If the blocking
     agent cannot move aside, the requesting agent tries another move.
+
+    This algorithm is neither optimal nor complete. But it is fast and can handle
+    hundreds of agents on suitable environments.
 
     Parameters
     ----------
