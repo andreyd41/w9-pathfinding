@@ -69,6 +69,11 @@ vector<Path> PIBT::mapf(
 
     if (pos_ != goals_)
         return {};
+
+    for (Path& path : paths) {
+        while (path.size() > 1 && path[path.size() - 2] == path.back())
+            path.pop_back();
+    }
     return paths;
 }
 
@@ -110,7 +115,9 @@ bool PIBT::pibt(int i, int time, const ReservationTable *rt) {
         if (distance < 0)
             continue;
 
-        neighbors.emplace(distance, node_id);
+        // Break ties randomly.
+        const double tie_breaker = 0.5 * rng_() / rng_.max();
+        neighbors.emplace(distance + tie_breaker, node_id);
     }
 
     const bool edge_collision = env->edge_collision();
