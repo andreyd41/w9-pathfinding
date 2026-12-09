@@ -27,7 +27,6 @@ class PIBT : public AbsMAPF {
         );
 
     private:
-        vector<ResumableBFS> rrs_;
         std::mt19937 rng_;
         
         size_t num_agents_;
@@ -38,6 +37,6 @@ class PIBT : public AbsMAPF {
         vector<double> priority_;
         std::unordered_map<int, int> occupied_;
 
-        void step(int time, const ReservationTable *rt);
-        bool pibt(int i, int time, const ReservationTable *rt);
+        void step(int time, const ReservationTable *rt, vector<ResumableBFS>& rrs);
+        bool pibt(int i, int time, const ReservationTable *rt, vector<ResumableBFS>& rrs);
 };

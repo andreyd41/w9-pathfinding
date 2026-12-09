@@ -1,5 +1,6 @@
 #include <algorithm>
 #include <functional>
+#include <memory>
 #include <queue>
 #include <utility>
 
@@ -34,6 +35,24 @@ vector<Path> PIBT::mapf(
 ) {
     assert(starts.size() == goals.size());
 
+    int min_time = 0;
+    vector<pair<int, int>> permanent_reservations;
+    if (rt && !rt->empty()) {
+        const auto& semi_static_constraints = rt->get_semi_static_constraints();
+        for (int goal : goals) {
+            // Agents must be able to stay at their goals after their paths end.
+            if (semi_static_constraints.count(goal))
+                return {};
+            min_time = std::max(min_time, rt->last_time_reserved(goal));
+        }
+        if (min_time > max_length)
+            return {};
+
+        for (const auto& [node, time] : semi_static_constraints)
+            permanent_reservations.emplace_back(time, node);
+        std::sort(permanent_reservations.rbegin(), permanent_reservations.rend());
+    }
+
     pos_ = std::move(starts);
     goals_ = std::move(goals);
     num_agents_ = pos_.size();
@@ -45,18 +64,36 @@ vector<Path> PIBT::mapf(
     std::shuffle(epsilon_.begin(), epsilon_.end(), rng_);
     priority_ = epsilon_;
 
-    rrs_.clear();
-    rrs_.reserve(num_agents_);
+    std::unique_ptr<Env> search_env_copy;
+    if (!permanent_reservations.empty())
+        search_env_copy = env->clone();
+    Env* search_env = search_env_copy ? search_env_copy.get() : env;
+
+    vector<ResumableBFS> rrs;
+    rrs.reserve(num_agents_);
     vector<Path> paths(num_agents_);
     for (size_t i = 0; i < num_agents_; ++i) {
         if (rt && rt->is_reserved(0, pos_[i]))
             return {};
-        rrs_.emplace_back(env, goals_[i], true);
+        rrs.emplace_back(search_env, goals_[i], true);
         paths[i].push_back(pos_[i]);
     }
 
-    for (int time = 0; time < max_length && pos_ != goals_; ++time) {
-        step(time, rt);
+    for (int time = 0; time < max_length; ++time) {
+        if (time >= min_time && pos_ == goals_)
+            break;
+
+        // Refresh goal distances when a permanent reservation takes effect.
+        if (!permanent_reservations.empty() && permanent_reservations.back().first <= time + 1) {
+            do {
+                search_env_copy->disconnect_node(permanent_reservations.back().second);
+                permanent_reservations.pop_back();
+            } while (!permanent_reservations.empty() && permanent_reservations.back().first <= time + 1);
+            for (auto& search : rrs)
+                search.reset();
+        }
+
+        step(time, rt, rrs);
         for (size_t i = 0; i < num_agents_; ++i) {
             if (next_pos_[i] == -1)
                 return {};
@@ -77,7 +114,7 @@ vector<Path> PIBT::mapf(
     return paths;
 }
 
-void PIBT::step(int time, const ReservationTable *rt) {
+void PIBT::step(int time, const ReservationTable *rt, vector<ResumableBFS>& rrs) {
     occupied_.clear();
     std::priority_queue<std::pair<double, int>> agents;
     for (size_t i = 0; i < num_agents_; ++i) {
@@ -94,11 +131,11 @@ void PIBT::step(int time, const ReservationTable *rt) {
         agents.pop();
 
         if (next_pos_[i] == -1)
-            pibt(i, time, rt);
+            pibt(i, time, rt, rrs);
     }
 }
 
-bool PIBT::pibt(int i, int time, const ReservationTable *rt) {
+bool PIBT::pibt(int i, int time, const ReservationTable *rt, vector<ResumableBFS>& rrs) {
     const int position = pos_[i];
     using Candidate = std::pair<double, int>;
     std::priority_queue<Candidate, vector<Candidate>, std::greater<Candidate>> neighbors;
@@ -110,7 +147,7 @@ bool PIBT::pibt(int i, int time, const ReservationTable *rt) {
         if (node_id == position)
             wait_available = true;
 
-        const double distance = rrs_[i].distance(node_id);
+        const double distance = rrs[i].distance(node_id);
         // Reverse BFS returns -1 when the goal is unreachable from this neighbor.
         if (distance < 0)
             continue;
@@ -140,7 +177,7 @@ bool PIBT::pibt(int i, int time, const ReservationTable *rt) {
         next_pos_[i] = node_id;
 
         // Priority inheritance
-        if (j != -1 && next_pos_[j] == -1 && !pibt(j, time, rt)) {
+        if (j != -1 && next_pos_[j] == -1 && !pibt(j, time, rt, rrs)) {
             next_pos_[i] = -1;
             continue;
         }
