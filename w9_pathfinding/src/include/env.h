@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <memory>
 #include <queue>
 #include <array>
 #include <vector>
@@ -78,6 +79,10 @@ class Env {
         bool edge_collision() const {
             return edge_collision_;
         }
+
+        // Removes all connections to and from a node while preserving its ID.
+        virtual void disconnect_node(int node) = 0;
+        virtual std::unique_ptr<Env> clone() const = 0;
 };
 
 
@@ -106,6 +111,10 @@ class GridEnv : public Env {
 
         void add_obstacle(int node) {
             update_weight(node, -1);
+        }
+
+        void disconnect_node(int node) override {
+            add_obstacle(node);
         }
 
         void remove_obstacle(int node) {
