@@ -93,13 +93,14 @@ ALGORITHMS = [
         "unw": 1,
         "w": 1,
     },
+    {"name": "PIBT", "class": mapf.PIBT, "unw": 0, "w": 0},
 ]
 
 for a in ALGORITHMS:
     if "params" not in a:
         a["params"] = {}
 
-    if a["name"] not in ("HCA*", "WHCA*"):
+    if a["name"] not in ("HCA*", "WHCA*", "PIBT"):
         a["params"]["max_time"] = MAX_TIME
 
     a["params"]["max_length"] = MAX_LENGTH

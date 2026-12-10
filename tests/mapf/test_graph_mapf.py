@@ -1,7 +1,7 @@
 import unittest
 from w9_pathfinding import mapf
 from w9_pathfinding.envs import Graph
-from tests.mapf.test_grid_mapf import MAPF_ALGORITHMS, COMPLETE_ALGORITHMS, check_paths
+from tests.mapf.test_grid_mapf import MAPF_ALGORITHMS
 
 
 class TestGraphMAPF(unittest.TestCase):
@@ -21,7 +21,8 @@ class TestGraphMAPF(unittest.TestCase):
 
     def test_1_with_self_loops(self):
         graph = Graph(5, edges=[[0, 2], [1, 2], [2, 3], [2, 4]])
-        graph.add_edges([[0, 0, 0.5], [1, 1, 1]])  # self loops
+        # Allow waits at the starts and goals.
+        graph.add_edges([[0, 0, 0.5], [1, 1, 1], [3, 3, 1], [4, 4, 1]])
         starts = [0, 1]
         goals = [3, 4]
 
@@ -30,7 +31,7 @@ class TestGraphMAPF(unittest.TestCase):
                 paths = a["class"](graph).mapf(starts, goals, **a.get("params", {}))
                 self.assertEqual(len(paths), 2)
 
-                if a["class"] in (mapf.MultiAgentAStar, mapf.CBS):
+                if a["optimal"]:
                     # Optimal algorithms should find the optimal solution
                     self.assertEqual(paths[0], [0, 0, 2, 3])
                     self.assertEqual(paths[1], [1, 2, 4])
@@ -45,7 +46,9 @@ class TestGraphMAPF(unittest.TestCase):
         starts = [1, 0]
         goals = [1, 2]
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](graph).mapf(starts, goals, **a.get("params", {}))
                 self.assertEqual(len(paths), 2)
@@ -57,7 +60,9 @@ class TestGraphMAPF(unittest.TestCase):
         starts = [1, 2, 3]
         goals = [0, 2, 3]
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](graph).mapf(starts, goals, **a.get("params", {}))
                 self.assertEqual(len(paths), 3)

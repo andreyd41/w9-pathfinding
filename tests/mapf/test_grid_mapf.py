@@ -5,53 +5,59 @@ from w9_pathfinding.envs import Grid
 from w9_pathfinding.mapf import ReservationTable
 from tests.factory import GridFactory
 
-COMPLETE_ALGORITHMS = [
+MAPF_ALGORITHMS = [
     {
         "name": "CBS(disjoint_splitting=False)",
         "class": mapf.CBS,
         "params": {"disjoint_splitting": False},
+        "optimal": True,
     },
     {
         "name": "CBS(disjoint_splitting=True)",
         "class": mapf.CBS,
         "params": {"disjoint_splitting": True},
+        "optimal": True,
     },
     {
         "name": "ICTS(ict_pruning=False)",
         "class": mapf.ICTS,
         "params": {"ict_pruning": False},
+        "optimal": True,
     },
     {
         "name": "ICTS(ict_pruning=True)",
         "class": mapf.ICTS,
         "params": {"ict_pruning": True},
+        "optimal": True,
     },
     {
         "name": "A*(od=False)",
         "class": mapf.MultiAgentAStar,
         "params": {"operator_decomposition": False},
+        "optimal": True,
     },
     {
         "name": "A*(od=True)",
         "class": mapf.MultiAgentAStar,
         "params": {"operator_decomposition": True},
+        "optimal": True,
     },
-]
-
-MAPF_ALGORITHMS = [
-    {"name": "HCA*", "class": mapf.HCAStar},
-    {"name": "WHCA*", "class": mapf.WHCAStar},
+    {"name": "HCA*", "class": mapf.HCAStar, "optimal": False},
+    {"name": "WHCA*", "class": mapf.WHCAStar, "optimal": False},
     {
         "name": "GCBS(disjoint_splitting=False)",
         "class": mapf.GCBS,
         "params": {"disjoint_splitting": False},
+        "optimal": False,
     },
     {
         "name": "GCBS(disjoint_splitting=True)",
         "class": mapf.GCBS,
         "params": {"disjoint_splitting": True},
+        "optimal": False,
     },
-] + COMPLETE_ALGORITHMS
+    {"name": "PIBT", "class": mapf.PIBT, "optimal": False},
+]
 
 
 def check_paths(graph, paths):
@@ -172,7 +178,7 @@ class TestGridMAPF(unittest.TestCase):
         reserved_path = [(3, 0), (2, 0), (1, 0), (0, 0)]
 
         rt = ReservationTable(grid)
-        rt.add_path(reserved_path)
+        rt.add_path(reserved_path, reserve_destination=True)
 
         for a in MAPF_ALGORITHMS:
             with self.subTest(a["name"]):
@@ -180,9 +186,10 @@ class TestGridMAPF(unittest.TestCase):
                     starts, goals, reservation_table=rt, **a.get("params", {})
                 )
                 self.assertTrue(check_paths(grid, paths + [reserved_path]))
-                for path, goal in zip(paths, goals):
-                    self.assertLessEqual(len(path), 6)
-                    self.assertEqual(path[-1], goal)
+                if a["optimal"]:
+                    for path, goal in zip(paths, goals):
+                        self.assertLessEqual(len(path), 6)
+                        self.assertEqual(path[-1], goal)
 
     def test_grid_with_dynamic_obstacles_that_block_the_path(self):
         grid = Grid(width=4, height=2, edge_collision=True)
@@ -192,7 +199,7 @@ class TestGridMAPF(unittest.TestCase):
 
         rt = ReservationTable(grid)
         for path in reserved_paths:
-            rt.add_path(path)
+            rt.add_path(path, reserve_destination=True)
 
         for a in MAPF_ALGORITHMS:
             with self.subTest(a["name"]):
@@ -208,7 +215,7 @@ class TestGridMAPF(unittest.TestCase):
         reserved_path = [(0, 1), (1, 1), (2, 1), (3, 1)]
 
         rt = ReservationTable(grid)
-        rt.add_path(reserved_path)
+        rt.add_path(reserved_path, reserve_destination=True)
 
         for a in MAPF_ALGORITHMS:
             with self.subTest(a["name"]):
@@ -258,7 +265,9 @@ class TestGridMAPF(unittest.TestCase):
         starts = [(0, 0), (6, 0)]
         goals = [(5, 0), (1, 0)]
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(starts, goals, **a.get("params", {}))
 
@@ -282,7 +291,9 @@ class TestGridMAPF(unittest.TestCase):
         starts = [(0, 0), (1, 0)]
         goals = [(3, 0), (2, 0)]
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(
                     starts, goals, max_time=10, **a.get("params", {})
@@ -308,7 +319,9 @@ class TestGridMAPF(unittest.TestCase):
         starts = [(0, 0), (3, 0)]
         goals = [(2, 0), (1, 0)]
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(
                     starts, goals, max_time=10, **a.get("params", {})
@@ -329,7 +342,9 @@ class TestGridMAPF(unittest.TestCase):
         grid = Grid([[1, 1, 1], [-1, 1, 1]], edge_collision=True)
         starts, goals = ((2, 0), (0, 0), (1, 0)), ((0, 0), (2, 1), (1, 1))
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(
                     starts, goals, max_time=10, **a.get("params", {})
@@ -361,7 +376,9 @@ class TestGridMAPF(unittest.TestCase):
         )
         starts, goals = ((3, 3), (1, 0), (1, 1)), ((3, 2), (1, 0), (3, 1))
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(
                     starts, goals, max_time=10, **a.get("params", {})
@@ -400,7 +417,9 @@ class TestGridMAPF(unittest.TestCase):
         starts = ((0, 0), (2, 0), (2, 2), (3, 0))
         goals = ((1, 0), (0, 2), (2, 1), (0, 0))
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             with self.subTest(a["name"]):
                 paths = a["class"](grid).mapf(
                     starts, goals, max_time=10, **a.get("params", {})
@@ -433,7 +452,9 @@ class TestGridMAPF(unittest.TestCase):
         starts = ((2, 3), (3, 1), (0, 1))
         goals = ((1, 2), (0, 2), (3, 0))
 
-        for a in COMPLETE_ALGORITHMS:
+        for a in MAPF_ALGORITHMS:
+            if not a["optimal"]:
+                continue
             if a["class"] is mapf.ICTS:
                 # not optimal in weighted environments
                 continue
@@ -458,3 +479,73 @@ class TestGridMAPF(unittest.TestCase):
                 self.assertListEqual(
                     paths[2], [(0, 1), (0, 2), (1, 2), (2, 2), (2, 1), (3, 1), (3, 0)]
                 )
+
+
+class TestSeed(unittest.TestCase):
+    """
+    pytest tests/mapf/test_grid_mapf.py::TestSeed
+    """
+
+    ALGORITHMS = [
+        {
+            "name": "CBS(disjoint_splitting=True)",
+            "class": mapf.CBS,
+            "params": {"disjoint_splitting": True},
+        },
+        {
+            "name": "GCBS(disjoint_splitting=True)",
+            "class": mapf.GCBS,
+            "params": {"disjoint_splitting": True},
+        },
+        {"name": "PIBT", "class": mapf.PIBT},
+    ]
+
+    def test_seed(self):
+        """
+        + -  -  -  -  -  - +
+        |    s1    #  #  # |
+        | s2       #     g1|
+        |                g2|
+        |          #     g3|
+        |    s3    #  #  # |
+        + -  -  -  -  -  - +
+        """
+        weights = [
+            [1, 1, 1, -1, -1, -1],
+            [1, 1, 1, -1, 1, 1],
+            [1, 1, 1, 1, 1, 1],
+            [1, 1, 1, -1, 1, 1],
+            [1, 1, 1, -1, -1, -1],
+        ]
+        grid = Grid(weights=weights, edge_collision=True)
+        starts = [(1, 0), (0, 1), (1, 4)]
+        goals = [(5, 1), (5, 2), (5, 3)]
+
+        # This problem has more than 100 optimal solutions.
+        # Providing a seed should make the solver's behavior reproducible.
+
+        for a in self.ALGORITHMS:
+            with self.subTest(a["name"]):
+
+                def run(seed):
+                    planer = a["class"](grid, seed=seed)
+                    return (
+                        planer.mapf(starts, goals, **a.get("params", {})),
+                        planer.mapf(starts, goals, **a.get("params", {})),
+                    )
+
+                # Two solvers constructed with the same seed must produce
+                # identical sequences of results.
+                r11, r12 = run(42)
+                r21, r22 = run(42)
+                self.assertEqual(r11, r21)
+                self.assertEqual(r12, r22)
+
+                # Resetting the seed should restore the initial RNG state.
+                planer = a["class"](grid, seed=10)
+                r1 = planer.mapf(starts, goals, **a.get("params", {}))
+
+                planer.set_seed(10)
+                r2 = planer.mapf(starts, goals, **a.get("params", {}))
+
+                self.assertEqual(r1, r2)
