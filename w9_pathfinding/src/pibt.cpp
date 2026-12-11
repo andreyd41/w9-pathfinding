@@ -1,10 +1,51 @@
 #include <algorithm>
 #include <functional>
-#include <memory>
 #include <queue>
+#include <unordered_set>
 #include <utility>
 
 #include "include/pibt.h"
+
+
+class PIBT::ResumableBFS {
+    public:
+        ResumableBFS(Env* env, int start, const std::unordered_set<int>& reserved_nodes)
+            : env_(env), start_(start), reserved_nodes_(reserved_nodes) {
+            reset();
+        }
+
+        void reset() {
+            distances_.assign(env_->size(), -1);
+            distances_[start_] = 0;
+            frontier_ = {};
+            frontier_.push(start_);
+        }
+
+        int distance(int node_id) {
+            while (distances_[node_id] < 0 && !frontier_.empty()) {
+                const int current = frontier_.front();
+                frontier_.pop();
+                const int next_distance = distances_[current] + 1;
+
+                // Generate legal moves before filtering out reserved vertices.
+                for (const auto& [neighbor, cost] : env_->get_neighbors(current, true)) {
+                    if (distances_[neighbor] >= 0 || reserved_nodes_.count(neighbor))
+                        continue;
+
+                    distances_[neighbor] = next_distance;
+                    frontier_.push(neighbor);
+                }
+            }
+            return distances_[node_id];
+        }
+
+    private:
+        Env* env_;
+        int start_;
+        const std::unordered_set<int>& reserved_nodes_;
+        vector<int> distances_;
+        std::queue<int> frontier_;
+};
 
 
 PIBT::PIBT(Env* env) : PIBT(env, -1) {
@@ -64,10 +105,7 @@ vector<Path> PIBT::mapf(
     std::shuffle(epsilon_.begin(), epsilon_.end(), rng_);
     priority_ = epsilon_;
 
-    std::unique_ptr<Env> search_env_copy;
-    if (!permanent_reservations.empty())
-        search_env_copy = env->clone();
-    Env* search_env = search_env_copy ? search_env_copy.get() : env;
+    std::unordered_set<int> reserved_nodes;
 
     vector<ResumableBFS> rrs;
     rrs.reserve(num_agents_);
@@ -75,7 +113,7 @@ vector<Path> PIBT::mapf(
     for (size_t i = 0; i < num_agents_; ++i) {
         if (rt && rt->is_reserved(0, pos_[i]))
             return {};
-        rrs.emplace_back(search_env, goals_[i], true);
+        rrs.emplace_back(env, goals_[i], reserved_nodes);
         paths[i].push_back(pos_[i]);
     }
 
@@ -86,7 +124,7 @@ vector<Path> PIBT::mapf(
         // Refresh goal distances when a permanent reservation takes effect.
         if (!permanent_reservations.empty() && permanent_reservations.back().first <= time + 1) {
             do {
-                search_env_copy->disconnect_node(permanent_reservations.back().second);
+                reserved_nodes.insert(permanent_reservations.back().second);
                 permanent_reservations.pop_back();
             } while (!permanent_reservations.empty() && permanent_reservations.back().first <= time + 1);
             for (auto& search : rrs)
@@ -147,7 +185,7 @@ bool PIBT::pibt(int i, int time, const ReservationTable *rt, vector<ResumableBFS
         if (node_id == position)
             wait_available = true;
 
-        const double distance = rrs[i].distance(node_id);
+        const int distance = rrs[i].distance(node_id);
         // Reverse BFS returns -1 when the goal is unreachable from this neighbor.
         if (distance < 0)
             continue;

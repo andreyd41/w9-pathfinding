@@ -1,7 +1,6 @@
 #pragma once
 
 #include "mapf.h"
-#include "resumable_search.h"
 #include "reservation_table.h"
 
 
@@ -27,6 +26,8 @@ class PIBT : public AbsMAPF {
         );
 
     private:
+        class ResumableBFS;
+
         std::mt19937 rng_;
         
         size_t num_agents_;

@@ -1,7 +1,7 @@
 import unittest
 from collections import defaultdict
 from w9_pathfinding import mapf
-from w9_pathfinding.envs import Grid
+from w9_pathfinding.envs import DiagonalMovement, Grid
 from w9_pathfinding.mapf import ReservationTable
 from tests.factory import GridFactory
 
@@ -185,11 +185,30 @@ class TestGridMAPF(unittest.TestCase):
                 paths = a["class"](grid).mapf(
                     starts, goals, reservation_table=rt, **a.get("params", {})
                 )
+                self.assertEqual(len(paths), len(starts))
                 self.assertTrue(check_paths(grid, paths + [reserved_path]))
                 if a["optimal"]:
                     for path, goal in zip(paths, goals):
                         self.assertLessEqual(len(path), 6)
                         self.assertEqual(path[-1], goal)
+
+    def test_diagonal_with_permanent_reservation(self):
+        grid = Grid(
+            [[1, 1, -1], [-1, 1, 1]],
+            diagonal_movement=DiagonalMovement.if_at_most_one_obstacle,
+        )
+        starts = [(2, 1)]
+        goals = [(0, 0)]
+
+        rt = ReservationTable(grid)
+        rt.add_vertex_constraint(0, (1, 0), permanent=True)
+
+        for a in MAPF_ALGORITHMS:
+            with self.subTest(a["name"]):
+                paths = a["class"](grid).mapf(
+                    starts, goals, reservation_table=rt, **a.get("params", {})
+                )
+                self.assertEqual(paths, [[(2, 1), (1, 1), (0, 0)]])
 
     def test_grid_with_dynamic_obstacles_that_block_the_path(self):
         grid = Grid(width=4, height=2, edge_collision=True)
