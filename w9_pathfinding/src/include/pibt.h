@@ -1,7 +1,7 @@
 #pragma once
 
 #include "mapf.h"
-#include "reservation_table.h"
+#include "resumable_search.h"
 
 
 class PIBT : public AbsMAPF {
@@ -17,17 +17,10 @@ class PIBT : public AbsMAPF {
         PIBT(Env* env, int seed);
 
         void set_seed(int seed);
-        vector<Path> mapf(vector<int> starts, vector<int> goals);
-        vector<Path> mapf(
-            vector<int> starts,
-            vector<int> goals,
-            int max_length,
-            const ReservationTable *rt
-        );
+        vector<Path> mapf(vector<int> starts, vector<int> goals) override;
+        vector<Path> mapf(vector<int> starts, vector<int> goals, int max_length);
 
     private:
-        class ResumableBFS;
-
         std::mt19937 rng_;
         
         size_t num_agents_;
@@ -37,7 +30,8 @@ class PIBT : public AbsMAPF {
         vector<double> epsilon_; 
         vector<double> priority_;
         std::unordered_map<int, int> occupied_;
+        vector<ResumableBFS> rrs_;
 
-        void step(int time, const ReservationTable *rt, vector<ResumableBFS>& rrs);
-        bool pibt(int i, int time, const ReservationTable *rt, vector<ResumableBFS>& rrs);
+        void step();
+        bool pibt(int i);
 };

@@ -1289,12 +1289,14 @@ cdef class PIBT(_AbsMAPF):
     """
     Priority Inheritance with Backtracking (PIBT) for multi-agent pathfinding.
 
-    PIBT plans one timestep at a time. A blocking agent temporarily inherits
-    the priority of the agent trying to move into its node. If the blocking
-    agent cannot move aside, the requesting agent tries another move.
+    PIBT plans one timestep at a time in a static environment. A blocking agent
+    temporarily inherits the priority of the agent trying to move into its node.
+    If the blocking agent cannot move aside, the requesting agent tries another move.
 
-    This algorithm is neither optimal nor complete. But it is fast and can handle
-    hundreds of agents on suitable environments.
+    PIBT allows agents to wait at any node, even if the environment forbids
+    waiting there.
+
+    This algorithm is neither optimal nor complete.
 
     Parameters
     ----------
@@ -1340,12 +1342,11 @@ cdef class PIBT(_AbsMAPF):
         vector[int] starts,
         vector[int] goals,
         int max_length=100,
-        ReservationTable reservation_table=None,
     ):
         """
-        Find collision-free paths from the start nodes to the goal nodes.
-
-        In a graph, waiting at a node requires a self-loop.
+        Finds non-colliding paths for all agents from their respective
+        start nodes to goal nodes. The result is a list of individual paths — one
+        per agent.
 
         Parameters
         ----------
@@ -1355,8 +1356,6 @@ cdef class PIBT(_AbsMAPF):
             Goal nodes, one per agent. Must be the same length as `starts`.
         max_length : int, default=100
             Maximum number of timesteps to plan.
-        reservation_table : ReservationTable, optional
-            Dynamic obstacles to avoid during planning.
 
         Returns
         -------
@@ -1369,9 +1368,4 @@ cdef class PIBT(_AbsMAPF):
         ValueError
             If the number of `starts` and `goals` is different, or if any node is invalid.
         """
-        return self._obj.mapf(
-            starts,
-            goals,
-            max_length,
-            self._to_crt(reservation_table),
-        )
+        return self._obj.mapf(starts, goals, max_length)
