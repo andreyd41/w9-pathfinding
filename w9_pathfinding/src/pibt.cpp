@@ -1,6 +1,7 @@
 #include <algorithm>
 #include <functional>
 #include <queue>
+#include <unordered_set>
 #include <utility>
 
 #include "include/pibt.h"
@@ -28,6 +29,11 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals) {
 
 vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
     assert(starts.size() == goals.size());
+
+    if (std::unordered_set<int>(starts.begin(), starts.end()).size() != starts.size())
+        return {};
+    if (std::unordered_set<int>(goals.begin(), goals.end()).size() != goals.size())
+        return {};
 
     pos_ = std::move(starts);
     goals_ = std::move(goals);
@@ -91,6 +97,7 @@ void PIBT::step() {
 
 bool PIBT::pibt(int i) {
     const int position = pos_[i];
+
     using Candidate = std::pair<double, int>;
     std::priority_queue<Candidate, vector<Candidate>, std::greater<Candidate>> neighbors;
     auto add_candidate = [&](int node_id) {
