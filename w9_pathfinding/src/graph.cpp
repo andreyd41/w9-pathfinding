@@ -57,6 +57,20 @@ void Graph::add_edges(vector<int> starts, vector<int> ends, vector<double> costs
     }
 }
 
+void Graph::disconnect_node(int node) {
+    if (node < 0 || node >= num_vertices_)
+        throw std::invalid_argument("Node " + std::to_string(node) + " is out of the graph");
+
+    edges_[node].clear();
+    for (auto& edges : edges_) {
+        const auto first_removed = std::remove_if(edges.begin(), edges.end(), [node](const Edge& edge) {
+            return edge.node_id == node;
+        });
+        edges.erase(first_removed, edges.end());
+    }
+    reversed_edges_.clear();
+}
+
 vector<vector<double>> Graph::get_edges() const {
     vector<vector<double>> raw;
     for (int i = 0; i < num_vertices_; i++) {

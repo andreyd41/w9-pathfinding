@@ -55,6 +55,10 @@ class HexGrid : public GridEnv {
         HexGrid(int width, int height, int layout);
         HexGrid(int width, int height, int layout, vector<double> weights);
         HexGrid(int layout, vector<vector<double>> &weights);
+
+        std::unique_ptr<Env> clone() const override {
+            return std::make_unique<HexGrid>(*this);
+        }
         const int width, height;
 
         // 0 - odd-r

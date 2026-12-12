@@ -33,6 +33,10 @@ class Grid3D : public GridEnv {
         Grid3D(int width, int height, int depth, vector<double> weights);
         Grid3D(vector<vector<vector<double>>> &weights);
 
+        std::unique_ptr<Env> clone() const override {
+            return std::make_unique<Grid3D>(*this);
+        }
+
         const int width, height, depth;
         bool passable_borders = false;
 

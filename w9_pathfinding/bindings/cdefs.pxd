@@ -246,6 +246,14 @@ cdef extern from "multi_agent_a_star.h" namespace "maas":
         vector[vector[int]] mapf(vector[int], vector[int], int, double, bool, ReservationTable*) except +
 
 
+cdef extern from "pibt.h":
+
+    cdef cppclass PIBT(AbsMAPF):
+        PIBT(Env*, int seed) except +
+        void set_seed(int) except +
+        vector[vector[int]] mapf(vector[int], vector[int], int) except +
+
+
 cdef extern from "resumable_space_time_dijkstra.h":
 
     cdef cppclass ResumableSpaceTimeDijkstra:

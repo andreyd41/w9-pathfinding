@@ -38,13 +38,13 @@ class ResumableBFS : public ResumableSearch {
         double distance(int node_id);
         Path find_path(int node_id);
         void set_start_node(int start);
+        void reset();
 
     private:
         vector<Node> nodes_;
         std::queue<int> openset_;
         void search(int node_id);
         Path reconstruct_path(int node_id);
-        void clear();
 };
 
 
