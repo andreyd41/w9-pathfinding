@@ -1,6 +1,6 @@
 import time
-from copy import copy
 from collections import defaultdict
+from inspect import signature
 
 from w9_pathfinding import mapf
 from w9_pathfinding.mapf import ReservationTable
@@ -96,14 +96,18 @@ ALGORITHMS = [
     {"name": "PIBT", "class": mapf.PIBT, "unw": 0, "w": 0},
 ]
 
+
+def mapf_parameters(algorithm):
+    return signature(algorithm["class"].mapf).parameters
+
+
 for a in ALGORITHMS:
-    if "params" not in a:
-        a["params"] = {}
-
-    if a["name"] not in ("HCA*", "WHCA*", "PIBT"):
-        a["params"]["max_time"] = MAX_TIME
-
-    a["params"]["max_length"] = MAX_LENGTH
+    parameters = mapf_parameters(a)
+    params = a.setdefault("params", {})
+    if "max_time" in parameters:
+        params["max_time"] = MAX_TIME
+    if "max_length" in parameters:
+        params["max_length"] = MAX_LENGTH
 
 
 def show_graph_info(graph, starts, goals, reserved_paths=None):
@@ -200,7 +204,8 @@ def run_graph(algorithms, graph, starts, goals, reserved_paths):
     results = []
     for a in algorithms:
         params = a.get("params", {})
-        params["reservation_table"] = rt
+        if rt is not None:
+            params["reservation_table"] = rt
         try:
             paths, time = find_path(a["finder"], starts, goals, **params)
         except Exception as e:
@@ -291,7 +296,12 @@ def create_graph_with_queries():
 
 
 def stress_test():
-    algorithms = copy(ALGORITHMS)
+    algorithms = []
+    for a in ALGORITHMS:
+        if NUM_DYNAMIC_OBSTACLES and "reservation_table" not in mapf_parameters(a):
+            print(f"Skipping {a['name']} because it doesn't support dynamic obstacles.")
+            continue
+        algorithms.append(a.copy())
 
     if not WEIGHTED:
         optimal_flag = "unw"
