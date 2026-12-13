@@ -3,6 +3,10 @@ Release history
 
 `View on PyPI <https://pypi.org/project/w9-pathfinding/#history>`_
 
+**unpublished**
+
+- Added `PIBT`
+
 **0.1.4** (2026-12-05)
 
 - Added `ResumableSpaceTimeDijkstra`
