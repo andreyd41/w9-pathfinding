@@ -67,6 +67,7 @@ ext_modules = [
                 "gcbs",
                 "icts",
                 "multi_agent_a_star",
+                "pibt",
             ),
         ],
         include_dirs=include_dirs,

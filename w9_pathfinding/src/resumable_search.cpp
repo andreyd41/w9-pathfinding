@@ -9,21 +9,20 @@ ResumableBFS::ResumableBFS(Env* env, int start, bool reverse) : ResumableSearch(
     n0.distance = 0;
 }
 
-void ResumableBFS::clear() {
+void ResumableBFS::reset() {
     std::queue<int> empty;
     std::swap(openset_, empty);
     for (Node &node : nodes_)
         node.clear();
+
+    openset_.push(start_);
+    nodes_[start_].distance = 0;
 }
 
 void ResumableBFS::set_start_node(int start) {
     if (start_ != start) {
         start_ = start;
-        clear();
-
-        openset_.push(start);
-        Node &n0 = nodes_[start];
-        n0.distance = 0;
+        reset();
     }
 }
 

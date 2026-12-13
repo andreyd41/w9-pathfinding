@@ -12,9 +12,11 @@
 #include "include/hc_a_star.h"
 #include "include/whc_a_star.h"
 #include "include/cbs.h"
+#include "include/gcbs.h"
 #include "include/ida_star.h"
 #include "include/multi_agent_a_star.h"
 #include "include/icts.h"
+#include "include/pibt.h"
 
 
 void test_graph() {
@@ -152,6 +154,9 @@ void test_mapf() {
     graph.add_edge(1, 2, 1);
     graph.add_edge(2, 3, 1);
     graph.add_edge(2, 4, 1);
+    // Allow an agent to wait at its goal while the other finishes.
+    graph.add_edge(3, 3, 1);
+    graph.add_edge(4, 4, 1);
 
     vector<int> starts = {0, 1};
     vector<int> goals = {3, 4};
@@ -159,15 +164,19 @@ void test_mapf() {
     HCAStar hc_astar(&graph);
     WHCAStar whc_astar(&graph);
     CBS cbs(&graph);
+    GCBS gcbs(&graph);
     maas::MultiAgentAStar maastar(&graph);
     icts::ICTS icts_alg(&graph);
+    PIBT pibt(&graph);
 
     vector<pair<std::string, AbsMAPF*>> finders = {
         {"HCA*", &hc_astar},
         {"WHCA*", &whc_astar},
         {"CBS", &cbs},
+        {"GCBS", &gcbs},
         {"ICTS", &icts_alg},
-        {"Multi Agent A*", &maastar}
+        {"Multi Agent A*", &maastar},
+        {"PIBT", &pibt}
     };
 
     vector<vector<int>> paths;

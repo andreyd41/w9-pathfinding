@@ -191,10 +191,8 @@ We get an empty list, which means that CBS was unable to find a collision-free s
 The reason is that on the first step, both agents can only move to node 2,
 leading to an unavoidable collision.
 
-The agents can't perform a wait (pause) action at their start positions,
-because in the Graph environment, waiting requires explicit self-loops.
-
-So let's add self-loops to help our agents:
+For CBS, we need to add explicit self-loops at the start nodes so one agent
+can wait while the other moves to node 2.
 
 .. code-block:: python
 
@@ -232,7 +230,7 @@ with a pause cost of `1.0`. However, this behavior is fully customizable — you
 
 - Make certain cells impassable
 - Set different pause costs per cell
-- Disallow pause actions entirely for specific cell
+- Disable waiting at specific cells
 
 Let's explore how this works using a :doc:`Hexagonal Grid </envs/HexGrid>`,
 with custom cell weights and pause costs. As a result we'll try to find a collision-free
@@ -339,9 +337,8 @@ However, in some cases, it may find solutions that are far from optimal
 or may not find a solution at all, when one agent prevents any path for
 another agent. An alternative approach is to use Multi-Agent Pathfinding (MAPF)
 algorithms, which allow us to find paths for both agents simultaneously.
-Since all MAPF algorithms in this repository are designed to work with the
-ReservationTable, we can find an optimal solution while taking dynamic
-obstacles into account:
+Here we use :ref:`CBS` with ``reservation_table`` to find an optimal solution
+that avoids the dynamic obstacle.
 
 .. code-block:: python
 

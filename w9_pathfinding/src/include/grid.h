@@ -31,7 +31,11 @@ class Grid : public GridEnv {
         Grid(int width, int height);
         Grid(int width, int height, vector<double> weights);
         Grid(vector<vector<double>> &weights);
-        Grid(const Grid& grid);
+        Grid(const Grid&) = default;
+
+        std::unique_ptr<Env> clone() const override {
+            return std::make_unique<Grid>(*this);
+        }
         const int width, height;
         double diagonal_movement_cost_multiplier = 1;
         bool passable_left_right_border = false, passable_up_down_border = false;

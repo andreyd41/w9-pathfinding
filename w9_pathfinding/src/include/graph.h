@@ -21,6 +21,10 @@ class Graph : public Env {
         size_t num_edges() const;
         void add_edge(int start, int end, double cost);
         void add_edges(vector<int> starts, vector<int> ends, vector<double> costs);
+        void disconnect_node(int node) override;
+        std::unique_ptr<Env> clone() const override {
+            return std::make_unique<Graph>(*this);
+        }
         vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false);
         vector<vector<double>> get_edges() const;
         vector<vector<double>> get_coordinates() const;
