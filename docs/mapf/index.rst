@@ -44,7 +44,7 @@ with one another.
      - :ref:`PIBT`
      - False
      - False
-   * - Depth-first search with lazy constraints
+   * - Lazy Constraints Addition search
      - :ref:`LaCAM`
      - False
      - True
