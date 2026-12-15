@@ -1369,3 +1369,98 @@ cdef class PIBT(_AbsMAPF):
             If the number of `starts` and `goals` is different, or if any node is invalid.
         """
         return self._obj.mapf(starts, goals, max_length)
+
+
+cdef class LaCAM(_AbsMAPF):
+    """
+    Lazy Constraints Addition search for Multi-agent pathfinding.
+
+    LaCAM uses two levels of search to find collision-free paths for all agents.
+
+    1. High-level search - LaCAM performs a depth-first search over configurations,
+       where each configuration gives all agents' positions at one timestep.
+       It generates successors lazily, requesting one at a time from the low-level
+       search. If it reaches a dead end, it backtracks to try another successor.
+
+    2. Low-level search - For each configuration, LaCAM explores a constraint
+       tree breadth-first. A constraint specifies which node an agent must occupy
+       at the next timestep. Each child in the constraint tree inherits its
+       parent's constraints and adds one for another agent.
+       :class:`~w9_pathfinding.mapf.PIBT` plans the remaining agents' moves.
+
+    LaCAM allows agents to wait at any node, even if the environment forbids
+    waiting there.
+
+    This algorithm is **complete, but not optimal**.
+
+    Parameters
+    ----------
+    env : Environment
+        The environment in which to search for paths.
+    seed : int or None, default None
+        A non-negative integer for reproducible results. None uses
+        nondeterministic seeding.
+
+    References
+    ----------
+    Okumura, K. 2023. LaCAM: Search-Based Algorithm for Quick Multi-Agent
+    Pathfinding. AAAI Conference on Artificial Intelligence.
+    """
+
+    cdef cdefs.LaCAM* _obj
+
+    def __cinit__(self, _Env env not None, seed=None):
+        self.env = env
+        self._obj = new cdefs.LaCAM(env._baseobj, self._to_cpp_seed(seed))
+        self._baseobj = self._obj
+
+    def __dealloc__(self):
+        del self._obj
+
+    def set_seed(self, seed) -> None:
+        """
+        Reset the solver's random number generator.
+
+        Parameters
+        ----------
+        seed : int or None
+            A non-negative integer for reproducible results, or None for
+            nondeterministic seeding.
+        """
+        self._obj.set_seed(self._to_cpp_seed(seed))
+
+    @_mapf
+    def mapf(
+        self,
+        vector[int] starts,
+        vector[int] goals,
+        int max_length=100,
+        double max_time=1,
+    ):
+        """
+        Find collision-free paths for all agents within the time and length limits.
+
+        Parameters
+        ----------
+        starts : list[node]
+            Start nodes, one per agent.
+        goals : list[node]
+            Goal nodes in the same order as `starts`.
+        max_length : int, default=100
+            Maximum number of timesteps to plan.
+        max_time : float, default=1.0
+            Maximum search time in seconds.
+
+        Returns
+        -------
+        list[list[node]]
+            One path per agent, or an empty list if no solution is found.
+
+        Raises
+        ------
+        ValueError
+            If `starts` and `goals` differ in length or any node is invalid.
+        RuntimeError
+            If the search exceeds `max_time`.
+        """
+        return self._obj.mapf(starts, goals, max_length, max_time)

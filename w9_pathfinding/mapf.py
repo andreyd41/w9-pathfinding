@@ -9,4 +9,5 @@ from .bindings.mapf import (
     ICTS,
     MultiAgentAStar,
     PIBT,
+    LaCAM,
 )
