@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <chrono>
 #include <cmath>
 #include <numeric>
 #include <unordered_set>
@@ -34,7 +35,7 @@ vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals) {
     return mapf(std::move(starts), std::move(goals), 100);
 }
 
-vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals, int max_length) {
+vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals, int max_length, double max_time) {
     assert(starts.size() == goals.size());
 
     if (std::unordered_set<int>(starts.begin(), starts.end()).size() != starts.size())
@@ -42,10 +43,19 @@ vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals, int max_length) 
     if (std::unordered_set<int>(goals.begin(), goals.end()).size() != goals.size())
         return {};
 
+    const auto deadline = std::chrono::steady_clock::now() + std::chrono::duration<double>(max_time);
+    auto check_timeout = [&]() {
+        if (std::chrono::steady_clock::now() >= deadline) {
+            rrs_.clear();
+            throw timeout_exception("Timeout");
+        }
+    };
+
     const size_t num_agents = starts.size();
     rrs_.clear();
     rrs_.reserve(num_agents);
     for (size_t i = 0; i < num_agents; ++i) {
+        check_timeout();
         rrs_.emplace_back(env, goals[i], true);
         const double distance = rrs_.back().distance(starts[i]);
         if (distance < 0 || distance > max_length) {
@@ -66,6 +76,7 @@ vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals, int max_length) 
     best_depth.emplace(stack.back().positions, 0);
 
     while (!stack.empty()) {
+        check_timeout();
         Node& node = stack.back();
         if (node.positions == goals)
             break;

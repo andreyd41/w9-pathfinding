@@ -33,7 +33,7 @@ class LaCAM : public AbsMAPF {
 
         void set_seed(int seed);
         vector<Path> mapf(vector<int> starts, vector<int> goals) override;
-        vector<Path> mapf(vector<int> starts, vector<int> goals, int max_length);
+        vector<Path> mapf(vector<int> starts, vector<int> goals, int max_length, double max_time = 1.0);
 
     private:
         std::mt19937 rng_;
