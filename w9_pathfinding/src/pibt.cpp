@@ -1,4 +1,5 @@
 #include <algorithm>
+#include <cmath>
 #include <functional>
 #include <queue>
 #include <unordered_set>
@@ -40,11 +41,10 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
     num_agents_ = pos_.size();
     next_pos_.assign(num_agents_, -1);
 
-    epsilon_.resize(num_agents_);
+    priority_.resize(num_agents_);
     for (size_t i = 0; i < num_agents_; ++i)
-        epsilon_[i] = static_cast<double>(i) / num_agents_;
-    std::shuffle(epsilon_.begin(), epsilon_.end(), rng_);
-    priority_ = epsilon_;
+        priority_[i] = static_cast<double>(i) / num_agents_;
+    std::shuffle(priority_.begin(), priority_.end(), rng_);
 
     rrs_.clear();
     rrs_.reserve(num_agents_);
@@ -80,7 +80,7 @@ void PIBT::step() {
     for (size_t i = 0; i < num_agents_; ++i) {
         occupied_.emplace(pos_[i], i);
         if (pos_[i] == goals_[i])
-            priority_[i] = epsilon_[i];
+            priority_[i] -= std::floor(priority_[i]);
         else
             priority_[i] += 1;
         agents.emplace(priority_[i], i);
@@ -111,7 +111,7 @@ bool PIBT::pibt(int i) {
         neighbors.emplace(distance + tie_breaker, node_id);
     };
 
-    add_candidate(position);
+    add_candidate(position);  // PIBT always allows waiting.
     for (const auto& [node_id, cost] : env->get_neighbors(position)) {
         if (node_id != position)
             add_candidate(node_id);

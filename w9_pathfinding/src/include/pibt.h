@@ -27,7 +27,6 @@ class PIBT : public AbsMAPF {
         vector<int> pos_;
         vector<int> goals_;
         vector<int> next_pos_;
-        vector<double> epsilon_; 
         vector<double> priority_;
         std::unordered_map<int, int> occupied_;
         vector<ResumableBFS> rrs_;
