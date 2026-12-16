@@ -40,6 +40,7 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
     goals_ = std::move(goals);
     num_agents_ = pos_.size();
     next_pos_.assign(num_agents_, -1);
+    occupancy_.assign(env->size(), {});
 
     priority_.resize(num_agents_);
     for (size_t i = 0; i < num_agents_; ++i)
@@ -56,8 +57,11 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
 
     for (int time = 0; time < max_length && pos_ != goals_; ++time) {
         step();
-        for (size_t i = 0; i < num_agents_; ++i)
+        for (size_t i = 0; i < num_agents_; ++i) {
             paths[i].push_back(next_pos_[i]);
+            occupancy_[pos_[i]].agent = -1;
+            occupancy_[next_pos_[i]].reserved = false;
+        }
 
         pos_.swap(next_pos_);
         std::fill(next_pos_.begin(), next_pos_.end(), -1);
@@ -75,10 +79,9 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
 }
 
 void PIBT::step() {
-    occupied_.clear();
     std::priority_queue<std::pair<double, int>> agents;
     for (size_t i = 0; i < num_agents_; ++i) {
-        occupied_.emplace(pos_[i], i);
+        occupancy_[pos_[i]].agent = i;
         if (pos_[i] == goals_[i])
             priority_[i] -= std::floor(priority_[i]);
         else
@@ -123,21 +126,25 @@ bool PIBT::pibt(int i) {
         const int node_id = neighbors.top().second;
         neighbors.pop();
 
+        Occupancy& target = occupancy_[node_id];
+
         // Avoid vertex collision
-        if (std::find(next_pos_.begin(), next_pos_.end(), node_id) != next_pos_.end())
+        if (target.reserved)
             continue;
 
-        const int j = occupied_.count(node_id) ? occupied_.at(node_id) : -1;
+        const int j = target.agent;
 
         // Avoid swap collision
         if (edge_collision && j != -1 && next_pos_[j] == position)
             continue;
 
         // Reserve node
+        target.reserved = true;
         next_pos_[i] = node_id;
 
         // Priority inheritance
         if (j != -1 && next_pos_[j] == -1 && !pibt(j)) {
+            // The blocking agent stays at node_id, so it keeps the reservation.
             next_pos_[i] = -1;
             continue;
         }
@@ -145,6 +152,7 @@ bool PIBT::pibt(int i) {
         return true;
     }
 
+    occupancy_[position].reserved = true;
     next_pos_[i] = position;
     return false;
 }
