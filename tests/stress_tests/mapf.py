@@ -94,6 +94,7 @@ ALGORITHMS = [
         "w": 1,
     },
     {"name": "PIBT", "class": mapf.PIBT, "unw": 0, "w": 0},
+    {"name": "LaCAM", "class": mapf.LaCAM, "unw": 0, "w": 0},
 ]
 
 
