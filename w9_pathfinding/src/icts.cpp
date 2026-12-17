@@ -421,15 +421,8 @@ vector<Path> icts::ICTS::mapf(
 
     assert(starts.size() == goals.size());
 
-    if (starts.size() == 0)
+    if (starts.empty() || has_vertex_collision(starts) || has_vertex_collision(goals))
         return {};
-
-    std::unordered_set<int> goals_set;
-    for (int g: goals) {
-        if (goals_set.count(g))
-            return {};
-        goals_set.insert(g);
-    }
 
     auto begin_time = high_resolution_clock::now();
     auto terminate_time = begin_time + duration_cast<milliseconds>(duration<double>(max_time));

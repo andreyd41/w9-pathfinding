@@ -17,6 +17,8 @@ class timeout_exception : public std::runtime_error {
 };
 
 
+bool has_vertex_collision(const vector<int>& positions);
+
 bool has_collision(const vector<int>& positions, const vector<int>& next_positions, bool edge_collision);
 
 

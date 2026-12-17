@@ -2,7 +2,6 @@
 #include <cmath>
 #include <functional>
 #include <queue>
-#include <unordered_set>
 #include <utility>
 
 #include "include/pibt.h"
@@ -31,9 +30,7 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals) {
 vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
     assert(starts.size() == goals.size());
 
-    if (std::unordered_set<int>(starts.begin(), starts.end()).size() != starts.size())
-        return {};
-    if (std::unordered_set<int>(goals.begin(), goals.end()).size() != goals.size())
+    if (starts.empty() || has_vertex_collision(starts) || has_vertex_collision(goals))
         return {};
 
     pos_ = std::move(starts);

@@ -16,7 +16,7 @@ vector<vector<int>> HCAStar::mapf(
 ) {
     assert(starts.size() == goals.size());
 
-    if (starts.size() == 0)
+    if (starts.empty() || has_vertex_collision(starts) || has_vertex_collision(goals))
         return {};
 
     ReservationTable reservation_table(env->size());
