@@ -1,5 +1,17 @@
+#include <unordered_set>
+
 #include "include/mapf.h"
 
+
+bool has_vertex_collision(const vector<int>& positions) {
+    std::unordered_set<int> occupied;
+    occupied.reserve(positions.size());
+    for (int position : positions) {
+        if (!occupied.insert(position).second)
+            return true;
+    }
+    return false;
+}
 
 bool has_collision(const vector<int>& positions, const vector<int>& next_positions, bool edge_collision) {
     std::unordered_map<int, int> node_to_agent;

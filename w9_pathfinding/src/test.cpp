@@ -17,6 +17,7 @@
 #include "include/multi_agent_a_star.h"
 #include "include/icts.h"
 #include "include/pibt.h"
+#include "include/lacam.h"
 
 
 void test_graph() {
@@ -168,6 +169,7 @@ void test_mapf() {
     maas::MultiAgentAStar maastar(&graph);
     icts::ICTS icts_alg(&graph);
     PIBT pibt(&graph);
+    LaCAM lacam(&graph);
 
     vector<pair<std::string, AbsMAPF*>> finders = {
         {"HCA*", &hc_astar},
@@ -176,7 +178,8 @@ void test_mapf() {
         {"GCBS", &gcbs},
         {"ICTS", &icts_alg},
         {"Multi Agent A*", &maastar},
-        {"PIBT", &pibt}
+        {"PIBT", &pibt},
+        {"LaCAM", &lacam}
     };
 
     vector<vector<int>> paths;

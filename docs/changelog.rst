@@ -6,6 +6,7 @@ Release history
 **unpublished**
 
 - Added `PIBT`
+- Added `LaCAM`
 
 **0.1.4** (2026-12-05)
 

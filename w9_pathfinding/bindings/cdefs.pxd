@@ -254,6 +254,14 @@ cdef extern from "pibt.h":
         vector[vector[int]] mapf(vector[int], vector[int], int) except +
 
 
+cdef extern from "lacam.h":
+
+    cdef cppclass LaCAM(AbsMAPF):
+        LaCAM(Env*, int seed) except +
+        void set_seed(int) except +
+        vector[vector[int]] mapf(vector[int], vector[int], int, double) except +
+
+
 cdef extern from "resumable_space_time_dijkstra.h":
 
     cdef cppclass ResumableSpaceTimeDijkstra:

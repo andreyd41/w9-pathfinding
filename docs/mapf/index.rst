@@ -44,6 +44,10 @@ with one another.
      - :ref:`PIBT`
      - False
      - False
+   * - Lazy Constraints Addition search
+     - :ref:`LaCAM`
+     - False
+     - True
 
 .. toctree::
    :maxdepth: 1
@@ -58,3 +62,4 @@ with one another.
    ICTS
    MultiAgentAStar
    PIBT
+   LaCAM

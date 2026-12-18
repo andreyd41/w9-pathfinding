@@ -68,6 +68,7 @@ ext_modules = [
                 "icts",
                 "multi_agent_a_star",
                 "pibt",
+                "lacam",
             ),
         ],
         include_dirs=include_dirs,
