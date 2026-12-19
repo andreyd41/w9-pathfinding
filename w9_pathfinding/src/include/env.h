@@ -5,6 +5,7 @@
 #include <queue>
 #include <array>
 #include <vector>
+#include <string>
 #include <random>
 #include <numeric>
 #include <ostream>
