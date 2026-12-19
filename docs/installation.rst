@@ -1,73 +1,59 @@
 Installation
 ============
 
-Requirements
----------------------------
-
-- **Python 3.10 or higher**
-
-- **C++ Toolchain**
-
-  Currently, w9-pathfinding is distributed as **source code**.  
-  Because it includes C++ and Cython components, your system must be able
-  to compile native extensions.
-
-  You will need a working C++ toolchain:
-
-  - **On Linux**: Install the required build tools:
-
-    .. code-block:: bash
-
-      sudo apt install --reinstall build-essential gcc g++
-
-  - **On Windows**: Install Microsoft Visual C++ Build Tools (MSVC), either via Visual Studio or the standalone installer.
-
-  - **On macOS**: Install Xcode command line tools:
-
-    .. code-block:: bash
-
-      xcode-select --install
-
-    *(Note: I haven't tested this library on macOS)*
-
+w9-pathfinding requires **Python 3.10 or later**.
 
 PyPI
----------------------------
+----
 
-The package is available on pypi, so you can install it with `pip`:
+Use pip to install the latest release from
+`PyPI <https://pypi.org/project/w9-pathfinding/>`_.
 
 .. code-block:: bash
 
-   pip install w9-pathfinding
+   python -m pip install w9-pathfinding
 
+Source
+------
 
-For development purposes  
----------------------------
+Installing from source requires a **C++17 compiler**.
 
-Alternatively, you can install it manually:
+**Linux (Debian or Ubuntu)**
 
-1. Clone the library:
+.. code-block:: bash
 
-   .. code-block:: bash
+   sudo apt install build-essential python3-dev
 
-     git clone https://github.com/w9PcJLyb/w9-pathfinding.git
+**Windows**
 
-2. Setup virtual environment (optional but recommended)
+Install `Visual Studio Build Tools <https://visualstudio.microsoft.com/visual-cpp-build-tools/>`_
+and select the **Desktop development with C++** workload.
 
-3. Install Cython:
+**macOS**
 
-   .. code-block:: bash
+.. code-block:: bash
 
-     pip install cython
+   xcode-select --install
 
-4. Build the Cython extensions:
+Clone the repository and enter the project directory.
 
-   .. code-block:: bash
+.. code-block:: bash
 
-     python setup.py build_ext --inplace
+   git clone https://github.com/andreyd41/w9-pathfinding.git
+   cd w9-pathfinding
 
-5. Finally, install the package:
+To install the package from your local copy, run
 
-   .. code-block:: bash
+.. code-block:: bash
 
-     pip install -e .[dev]
+   python -m pip install .
+
+For development, use an editable install with the development dependencies
+instead.
+
+.. code-block:: bash
+
+   python -m pip install -e ".[dev]"
+
+Python edits take effect without reinstalling. After changing C++ or Cython
+code, rerun the editable install command to rebuild the native extensions.

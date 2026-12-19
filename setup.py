@@ -108,7 +108,6 @@ setup(
     # Build instructions
     ext_modules=cythonize(ext_modules, language_level="3", force=False),
     packages=find_packages(),
-    install_requires=["setuptools", "cython"],
     extras_require={
         "dev": [
             "pytest",

@@ -13,6 +13,7 @@ jobs:
     runs-on: ubuntu-latest
     outputs:
       filename: ${{ steps.archive.outputs.filename }}
+      test_version: ${{ steps.test_version.outputs.version }}
     steps:
       - uses: actions/checkout@v6
         with:
@@ -20,6 +21,14 @@ jobs:
       - uses: actions/setup-python@v6
         with:
           python-version: "3.12"
+      - name: Set a unique version for TestPyPI
+        id: test_version
+        if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/testpypi'
+        run: |
+          base=$(python -c 'from w9_pathfinding import __version__; print(__version__)')
+          version="${base}.dev${GITHUB_RUN_NUMBER}"
+          sed -i "s/^__version__ = .*/__version__ = \"$version\"/" w9_pathfinding/__init__.py
+          echo "version=$version" >> "$GITHUB_OUTPUT"
       - run: python -m pip install build
       - run: python -m build --sdist
       - name: Identify source archive and check the release tag
@@ -85,3 +94,22 @@ jobs:
           path: dist
           merge-multiple: true
       - uses: pypa/gh-action-pypi-publish@v1.14.3
+
+  publish-testpypi:
+    needs: [sdist, wheels]
+    if: github.event_name == 'workflow_dispatch' && github.ref == 'refs/heads/testpypi' && needs.sdist.outputs.test_version != ''
+    runs-on: ubuntu-latest
+    environment:
+      name: testpypi
+      url: https://test.pypi.org/project/w9-pathfinding/${{ needs.sdist.outputs.test_version }}/
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
+        with:
+          repository-url: https://test.pypi.org/legacy/
