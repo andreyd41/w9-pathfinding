@@ -1,0 +1,87 @@
+name: Build wheels
+
+on:
+  workflow_dispatch:
+  release:
+    types: [published]
+
+permissions:
+  contents: read
+
+jobs:
+  sdist:
+    runs-on: ubuntu-latest
+    outputs:
+      filename: ${{ steps.archive.outputs.filename }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - run: python -m pip install build
+      - run: python -m build --sdist
+      - name: Identify source archive and check the release tag
+        id: archive
+        run: |
+          filename=$(basename dist/*.tar.gz)
+          if [[ "$GITHUB_EVENT_NAME" == release ]]; then
+            version=${filename#w9_pathfinding-}
+            expected="v${version%.tar.gz}"
+            if [[ "$GITHUB_REF_NAME" != "$expected" ]]; then
+              echo "::error::Expected tag $expected for this package version"
+              exit 1
+            fi
+          fi
+          echo "filename=$filename" >> "$GITHUB_OUTPUT"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-sdist
+          path: dist/*.tar.gz
+          if-no-files-found: error
+
+  wheels:
+    needs: sdist
+    runs-on: ${{ matrix.os }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, ubuntu-24.04-arm, windows-latest, macos-15-intel, macos-15]
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-sdist
+          path: dist
+      - uses: pypa/cibuildwheel@v4.4.0
+        with:
+          package: dist/${{ needs.sdist.outputs.filename }}
+        env:
+          CIBW_ARCHS: native
+          CIBW_BUILD: "cp310-* cp311-* cp312-* cp313-* cp314-* cp315-*"
+          CIBW_SKIP: "*-musllinux*"
+          CIBW_TEST_COMMAND: >-
+            python -I -c "from w9_pathfinding.envs import Grid;
+            from w9_pathfinding.pf import Dijkstra;
+            from w9_pathfinding.mapf import CBS;
+            assert Dijkstra(Grid(width=2, height=1)).find_path((0, 0), (1, 0)) == [(0, 0), (1, 0)]"
+      - uses: actions/upload-artifact@v7
+        with:
+          name: dist-${{ matrix.os }}
+          path: wheelhouse/*.whl
+          if-no-files-found: error
+
+  publish:
+    needs: [sdist, wheels]
+    if: github.event_name == 'release' && !github.event.release.prerelease
+    runs-on: ubuntu-latest
+    environment: pypi
+    permissions:
+      id-token: write
+    steps:
+      - uses: actions/download-artifact@v8
+        with:
+          pattern: dist-*
+          path: dist
+          merge-multiple: true
+      - uses: pypa/gh-action-pypi-publish@v1.14.3
