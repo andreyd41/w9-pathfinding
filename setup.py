@@ -107,7 +107,7 @@ setup(
     long_description_content_type="text/markdown",
     # Build instructions
     ext_modules=cythonize(ext_modules, language_level="3", force=False),
-    packages=find_packages(),
+    packages=find_packages(exclude=("tests", "tests.*")),
     extras_require={
         "dev": [
             "pytest",
