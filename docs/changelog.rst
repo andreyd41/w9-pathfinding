@@ -3,6 +3,11 @@ Release history
 
 `View on PyPI <https://pypi.org/project/w9-pathfinding/#history>`_
 
+**unpublished**
+
+- Added precompiled wheels so pip can install the library without a C++ compiler.
+- Fixed a compilation error when building from source with MSVC on Windows.
+
 **0.1.5** (2026-12-18)
 
 - Added `PIBT`
