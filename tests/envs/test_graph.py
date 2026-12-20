@@ -47,6 +47,13 @@ class TestGraph(unittest.TestCase):
         self.assertEqual(graph.num_vertices, 5)
         self.assertEqual(graph.edges, [[1, 0, 2], [2, 1, 4]])
 
+    def test_reverse_inplace_preserves_scc(self):
+        graph = Graph(2, edges=[(1, 0)])
+        self.assertEqual(len(graph.find_scc()), 2)
+
+        graph.reverse(inplace=True)
+        self.assertEqual(len(graph.find_scc()), 2)
+
     def test_reverse(self):
         graph = Graph(5)
         reversed_graph = graph.reverse(inplace=False)

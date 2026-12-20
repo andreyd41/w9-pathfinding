@@ -164,6 +164,7 @@ void Graph::reverse_inplace() {
         edges_[i].clear();
     }
 
+    reversed_edges_.clear();
     add_edges(new_starts, new_ends, new_costs);
 }
 

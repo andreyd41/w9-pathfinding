@@ -7,6 +7,9 @@ Release history
 
 - Added precompiled wheels so pip can install the library without a C++ compiler.
 - Fixed a compilation error when building from source with MSVC on Windows.
+- Fixed a bug in directed `Graph` environments that could cause `BiBFS`,
+  `BiDijkstra`, `BiAStar`, and `Graph.find_scc()` to return incorrect results
+  after `Graph.reverse(inplace=True)`.
 
 **0.1.5** (2026-12-18)
 
