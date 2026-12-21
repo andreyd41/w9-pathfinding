@@ -67,7 +67,21 @@ class HexGrid : public GridEnv {
         // 3 - even-q
         const int layout;
 
-        bool passable_left_right_border = false, passable_up_down_border = false;
+        bool get_passable_left_right_border() const {
+            return passable_left_right_border;
+        }
+
+        void set_passable_left_right_border(bool enabled) {
+            set_option(passable_left_right_border, enabled);
+        }
+
+        bool get_passable_up_down_border() const {
+            return passable_up_down_border;
+        }
+
+        void set_passable_up_down_border(bool enabled) {
+            set_option(passable_up_down_border, enabled);
+        }
 
         size_t size() const;
         bool is_inside(const Point &p) const;
@@ -79,6 +93,7 @@ class HexGrid : public GridEnv {
         double calculate_cost(Path& path);
 
     private:
+        bool passable_left_right_border = false, passable_up_down_border = false;
         static const std::array<Point, 24> directions_;
 
         int get_direction_offset(const Point &p) const;

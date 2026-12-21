@@ -38,7 +38,14 @@ class Grid3D : public GridEnv {
         }
 
         const int width, height, depth;
-        bool passable_borders = false;
+
+        bool get_passable_borders() const {
+            return passable_borders;
+        }
+
+        void set_passable_borders(bool enabled) {
+            set_option(passable_borders, enabled);
+        }
 
         size_t size() const;
         int get_node_id(const Point &p) const;
@@ -50,6 +57,7 @@ class Grid3D : public GridEnv {
         double calculate_cost(Path& path);
 
     private:
+        bool passable_borders = false;
         static const std::array<Point, 6> directions_;
 
         void warp_point(Point &p) const;

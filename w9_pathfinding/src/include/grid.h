@@ -37,8 +37,30 @@ class Grid : public GridEnv {
             return std::make_unique<Grid>(*this);
         }
         const int width, height;
-        double diagonal_movement_cost_multiplier = 1;
-        bool passable_left_right_border = false, passable_up_down_border = false;
+
+        bool get_passable_left_right_border() const {
+            return passable_left_right_border;
+        }
+
+        void set_passable_left_right_border(bool enabled) {
+            set_option(passable_left_right_border, enabled);
+        }
+
+        bool get_passable_up_down_border() const {
+            return passable_up_down_border;
+        }
+
+        void set_passable_up_down_border(bool enabled) {
+            set_option(passable_up_down_border, enabled);
+        }
+
+        double get_diagonal_movement_cost_multiplier() const {
+            return diagonal_movement_cost_multiplier;
+        }
+
+        void set_diagonal_movement_cost_multiplier(double multiplier) {
+            set_option(diagonal_movement_cost_multiplier, multiplier);
+        }
 
         size_t size() const;
         void set_diagonal_movement(int);
@@ -53,6 +75,9 @@ class Grid : public GridEnv {
         double calculate_cost(Path& path);
 
     private:
+        bool passable_left_right_border = false, passable_up_down_border = false;
+        double diagonal_movement_cost_multiplier = 1;
+
         // 0 - without diagonal movements
         // 1 - allow only when no obstacle
         // 2 - allow if at most one obstacle

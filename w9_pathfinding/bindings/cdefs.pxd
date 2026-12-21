@@ -10,7 +10,6 @@ cdef extern from "env.h":
         size_t size()
         double calculate_cost(vector[int])
         bool is_valid_path(vector[int])
-        void reverse_inplace()
         vector[pair[int, double]] get_neighbors(int, bool, bool)
         bool adjacent(int, int)
         void set_edge_collision(bool)
@@ -19,9 +18,9 @@ cdef extern from "env.h":
 
     cdef cppclass GridEnv(Env):
         bool has_obstacle(int)
-        void add_obstacle(int)
-        void remove_obstacle(int)
-        void clear_weights()
+        void add_obstacle(int) except +
+        void remove_obstacle(int) except +
+        void clear_weights() except +
         void set_weights(vector[double]&) except +
         void update_weight(int, double) except +
         double get_weight(int) except +
@@ -58,12 +57,13 @@ cdef extern from "graph.h":
         Graph(int, bool) except +
         Graph(int, bool, vector[vector[double]]) except +
         bool is_directed_graph()
-        void add_edges(vector[int], vector[int], vector[double])
+        void add_edges(vector[int], vector[int], vector[double]) except +
         size_t num_edges()
         vector[vector[double]] get_edges()
         vector[vector[double]] get_coordinates()
-        void set_coordinates(vector[vector[double]])
+        void set_coordinates(vector[vector[double]]) except +
         double estimate_distance(int v1, int v2)
+        void reverse_inplace() except +
         Graph* create_reversed_graph()
 
 
@@ -71,20 +71,25 @@ cdef extern from "grid.h":
 
     cdef cppclass Grid(GridEnv):
         int width, height
-        bool passable_left_right_border, passable_up_down_border
-        double diagonal_movement_cost_multiplier
+        bool get_passable_left_right_border()
+        void set_passable_left_right_border(bool) except +
+        bool get_passable_up_down_border()
+        void set_passable_up_down_border(bool) except +
+        double get_diagonal_movement_cost_multiplier()
+        void set_diagonal_movement_cost_multiplier(double) except +
 
         Grid(int, int) except +
         Grid(int, int, vector[double]) except +
         unsigned int get_diagonal_movement()
-        void set_diagonal_movement(int)
+        void set_diagonal_movement(int) except +
 
 
 cdef extern from "grid_3d.h":
 
     cdef cppclass Grid3D(GridEnv):
         int width, height, depth
-        bool passable_borders
+        bool get_passable_borders()
+        void set_passable_borders(bool) except +
 
         Grid3D(int, int, int) except +
         Grid3D(int, int, int, vector[double]) except +
@@ -94,8 +99,11 @@ cdef extern from "hex_grid.h":
 
     cdef cppclass HexGrid(GridEnv):
         int width, height
-        bool passable_left_right_border, passable_up_down_border
         int layout
+        bool get_passable_left_right_border()
+        void set_passable_left_right_border(bool) except +
+        bool get_passable_up_down_border()
+        void set_passable_up_down_border(bool) except +
 
         HexGrid(int, int, int) except +
         HexGrid(int, int, int, vector[double]) except +
