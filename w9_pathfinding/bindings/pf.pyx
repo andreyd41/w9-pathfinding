@@ -378,6 +378,8 @@ cdef class ResumableBFS:
     Useful in scenarios where multiple path or distance lookups are needed
     from the same source node.
 
+    Editing the environment restarts the search on the next query.
+
     It guarantees to find the optimal path only in unweighted environments
     (when all edges have equal cost).
 
@@ -490,6 +492,11 @@ cdef class ResumableDijkstra:
     and allows querying shortest-path distances and paths to any node.
     Unlike standard Dijkstra's algorithm, the results are cached and reused efficiently for
     multiple distance/path queries without re-running the full search.
+
+    Useful in scenarios where multiple path or distance lookups are needed
+    from the same source node.
+
+    Editing the environment restarts the search on the next query.
 
     It guarantees to find the optimal path in any environment.
 
