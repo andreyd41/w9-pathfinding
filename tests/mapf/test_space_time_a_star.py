@@ -1,12 +1,36 @@
 import unittest
-from w9_pathfinding.envs import Grid, Graph, DiagonalMovement
-from w9_pathfinding.mapf import SpaceTimeAStar, ReservationTable
+
+from w9_pathfinding.envs import Grid, Grid3D, HexGrid, Graph, DiagonalMovement
+from w9_pathfinding.mapf import SpaceTimeAStar, ReservationTable, HCAStar, ICTS
 
 
 class TestSpaceTimeAStar(unittest.TestCase):
     """
     pytest tests/mapf/test_space_time_a_star.py::TestSpaceTimeAStar
     """
+
+    def test_reuse_after_grid_edits(self):
+        grid = Grid([[1, -1, 1]])
+        start, goal = (0, 0), (2, 0)
+        planner = SpaceTimeAStar(grid)
+        self.assertEqual(planner.find_path(start, goal), [])
+
+        grid.remove_obstacle((1, 0))
+        self.assertEqual(planner.find_path(start, goal), [start, (1, 0), goal])
+
+        grid.add_obstacle((1, 0))
+        self.assertEqual(planner.find_path(start, goal), [])
+
+    def test_reuse_after_graph_edits(self):
+        graph = Graph(2, directed=True)
+        planner = SpaceTimeAStar(graph)
+        self.assertEqual(planner.find_path(0, 1), [])
+
+        graph.add_edges([(0, 1)])
+        self.assertEqual(planner.find_path(0, 1), [0, 1])
+
+        graph.reverse(inplace=True)
+        self.assertEqual(planner.find_path(0, 1), [])
 
     def test_with_directed_graph(self):
         graph = Graph(3, edges=[[0, 0], [0, 1], [1, 2]])
