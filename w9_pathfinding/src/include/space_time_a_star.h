@@ -20,7 +20,7 @@ class SpaceTimeAStar {
     };
 
     public:
-        Env* env;
+        Env* const env;
         SpaceTimeAStar(Env* env);
 
         std::unique_ptr<ResumableSearch> reverse_resumable_search(int node_id);
