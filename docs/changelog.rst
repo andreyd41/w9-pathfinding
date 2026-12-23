@@ -10,6 +10,11 @@ Release history
 - Fixed a bug in directed `Graph` environments that could cause `BiBFS`,
   `BiDijkstra`, `BiAStar`, and `Graph.find_scc()` to return incorrect results
   after `Graph.reverse(inplace=True)`.
+- Fixed a bug that could cause `ResumableBFS` and `ResumableDijkstra` to return
+  outdated paths and distances after environment edits. The same bug could
+  cause `SpaceTimeAStar`, `HCAStar`, and `ICTS` to miss valid paths.
+- Fixed a bug that could cause `ResumableSpaceTimeDijkstra` to return outdated
+  paths and distances after edits to the environment or reservation table.
 
 **0.1.5** (2026-12-18)
 
