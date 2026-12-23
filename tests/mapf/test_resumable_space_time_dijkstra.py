@@ -1,5 +1,5 @@
 import unittest
-from w9_pathfinding.envs import Grid
+from w9_pathfinding.envs import Graph, Grid
 from w9_pathfinding.mapf import ReservationTable, ResumableSpaceTimeDijkstra
 
 
@@ -104,3 +104,49 @@ class TestResumableSpaceTimeDijkstra(unittest.TestCase):
 
             distance = rs.distance((2, 0), time)
             self.assertAlmostEqual(distance, distance_answer, delta=0.001)
+
+    def test_reuse_after_graph_edits(self):
+        graph = Graph(2, directed=True)
+        search = ResumableSpaceTimeDijkstra(graph, 0, time_horizon=1)
+
+        def result():
+            return search.distance(1), search.find_path(1)
+
+        self.assertEqual(result(), (float("inf"), []))
+
+        graph.add_edges([(0, 1)])
+        self.assertEqual(result(), (1, [0, 1]))
+
+        graph.reverse(inplace=True)
+        self.assertEqual(result(), (float("inf"), []))
+
+    def test_reuse_after_grid_edits(self):
+        start, obstacle, goal = (0, 0), (1, 0), (2, 0)
+        grid = Grid([[1, 1, 1]])
+        search = ResumableSpaceTimeDijkstra(grid, start, time_horizon=2)
+
+        def result():
+            return search.find_path(goal, time=2), search.distance(goal, time=2)
+
+        self.assertEqual(result(), ([start, obstacle, goal], 2))
+
+        grid.add_obstacle(obstacle)
+        self.assertEqual(result(), ([], float("inf")))
+
+        grid.remove_obstacle(obstacle)
+        self.assertEqual(result(), ([start, obstacle, goal], 2))
+
+    def test_reuse_after_reservation_table_edits(self):
+        start, middle, goal = (0, 0), (1, 0), (2, 0)
+        grid = Grid([[1, 1, 1]])
+        rt = ReservationTable(grid)
+        search = ResumableSpaceTimeDijkstra(grid, start, rt, time_horizon=3)
+
+        self.assertEqual(search.find_path(goal, time=2), [start, middle, goal])
+        self.assertEqual(search.distance(goal, time=2), 2)
+
+        rt.add_vertex_constraint(1, middle)
+        self.assertEqual(search.find_path(goal, time=2), [])
+        self.assertEqual(search.distance(goal, time=2), float("inf"))
+        self.assertEqual(search.find_path(goal), [start, start, middle, goal])
+        self.assertEqual(search.distance(goal), 3)
