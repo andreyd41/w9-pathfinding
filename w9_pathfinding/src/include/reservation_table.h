@@ -2,6 +2,7 @@
 
 #include <vector>
 #include <cassert>
+#include <cstdint>
 #include <iostream>
 #include <unordered_set>
 #include <unordered_map>
@@ -38,7 +39,7 @@ class ReservationTable {
 
         // nodes in space-time reserved by other agents
         // {(time, node_id), ...}
-        std::unordered_set<int> vertex_constraints_;
+        std::unordered_set<std::uint64_t> vertex_constraints_;
 
         // static obstacles from specific times, e.g. agents that have reached their destinations
         // node_id -> start time
@@ -46,9 +47,9 @@ class ReservationTable {
 
         // edges in space-time reserved by other agents
         // (time, node_id) -> {node_id, ...}
-        std::unordered_map<int, std::unordered_set<int>> edge_constraints_;
+        std::unordered_map<std::uint64_t, std::unordered_set<int>> edge_constraints_;
 
-        int st(int time, int node_id) const {
-            return time * env_size + node_id;
+        std::uint64_t state_key(int node_id, int time) const {
+            return static_cast<std::uint64_t>(time) * env_size + node_id;
         }
 };
