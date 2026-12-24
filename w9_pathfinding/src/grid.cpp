@@ -25,8 +25,8 @@ size_t Grid::size() const {
 
 void Grid::set_diagonal_movement(int diagonal_movement) {
     if (diagonal_movement < 0 || diagonal_movement > 3)
-        std::invalid_argument("diagonal_movement must be uint and less than 4.");
-    diagonal_movement_ = diagonal_movement;
+        throw std::invalid_argument("diagonal_movement must be uint and less than 4.");
+    set_option(diagonal_movement_, diagonal_movement);
 }
 
 int Grid::get_diagonal_movement() const {

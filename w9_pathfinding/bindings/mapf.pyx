@@ -425,7 +425,8 @@ cdef class ResumableSpaceTimeDijkstra:
 
     Unlike standard Dijkstra's algorithm, results are cached and reused
     efficiently for multiple distance/path queries without re-running the
-    full search.
+    full search. Editing the environment or reservation table restarts the
+    search on the next query.
 
     It guarantees to find the optimal path in any environment.
 
@@ -454,6 +455,7 @@ cdef class ResumableSpaceTimeDijkstra:
 
     cdef cdefs.ResumableSpaceTimeDijkstra* _obj
     cdef readonly _Env env
+    cdef ReservationTable _reservation_table
 
     def __cinit__(
         self,
@@ -463,6 +465,7 @@ cdef class ResumableSpaceTimeDijkstra:
         int time_horizon=100,
     ):
         self.env = env
+        self._reservation_table = reservation_table
         start = self.env._node_mapper.to_id(start_node)
         self._obj = new cdefs.ResumableSpaceTimeDijkstra(
             env._baseobj,

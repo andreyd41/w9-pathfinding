@@ -68,8 +68,6 @@ void test_grid() {
     cout << "\nTest grid" << endl;
 
     Grid grid(4, 5);
-    grid.passable_left_right_border = false;
-    grid.passable_up_down_border = false;
     grid.set_diagonal_movement(0);
 
     grid.add_obstacle(grid.get_node_id({1, 2}));
@@ -126,7 +124,7 @@ void test_grid() {
     }
 
     cout << "\nSet passable_left_right_border = true" << endl;
-    grid.passable_left_right_border = true;
+    grid.set_passable_left_right_border(true);
     path = astar.find_path(start_node, end_node);
     cout << "A*: ";
     grid.print_path(path);
@@ -138,7 +136,7 @@ void test_grid() {
     grid.print_path(path);
 
     cout << "\nSet passable_up_down_border = true" << endl;
-    grid.passable_up_down_border = true;
+    grid.set_passable_up_down_border(true);
     path = astar.find_path(start_node, end_node);
     cout << "A*: ";
     grid.print_path(path);

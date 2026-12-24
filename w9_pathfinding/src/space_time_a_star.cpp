@@ -22,10 +22,13 @@ std::unique_ptr<ResumableSearch> SpaceTimeAStar::reverse_resumable_search(int no
 }
 
 ResumableSearch* SpaceTimeAStar::ensure_rrs(ResumableSearch* rrs, int goal) {
-    if (rrs)
+    if (rrs) {
+        if (rrs->env != env)
+            throw std::invalid_argument("Reverse search belongs to a different environment");
         return rrs;
+    }
 
-    if (!rrs_)
+    if (!rrs_ || rrs_->is_stale())
         rrs_ = reverse_resumable_search(goal);
     else
         rrs_->set_start_node(goal);

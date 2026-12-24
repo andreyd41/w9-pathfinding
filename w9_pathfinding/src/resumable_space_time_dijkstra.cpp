@@ -3,27 +3,19 @@
 
 ResumableSpaceTimeDijkstra::ResumableSpaceTimeDijkstra(
     Env *env, int start, int time_horizon, const ReservationTable *rt
-) : env(env), start_(start), time_horizon_(time_horizon) {
-    env_size_ = env->size();
-    rt_ = rt;
-
-    nodes_.emplace(start, Node(nullptr, start, 0, 0));
-    openset_.push({0, &nodes_.at(start)});
+) : ResumableSearch(env, start), time_horizon_(time_horizon), rt_(rt) {
+    reset();
 }
 
-void ResumableSpaceTimeDijkstra::clear() {
+void ResumableSpaceTimeDijkstra::reset_search() {
     openset_ = Queue();
     nodes_.clear();
-}
+    env_size_ = env->size();
+    if (rt_)
+        rt_revision_ = rt_->revision();
 
-void ResumableSpaceTimeDijkstra::set_start_node(int start) {
-    if (start_ != start) {
-        start_ = start;
-        clear();
-
-        nodes_.emplace(start, Node(nullptr, start, 0, 0));
-        openset_.push({0, &nodes_.at(start)});
-    }
+    auto start = nodes_.try_emplace(state_key(start_, 0), nullptr, start_, 0, 0).first;
+    openset_.push({0, &start->second});
 }
 
 double ResumableSpaceTimeDijkstra::distance(int node_id) {
@@ -31,68 +23,40 @@ double ResumableSpaceTimeDijkstra::distance(int node_id) {
 }
 
 double ResumableSpaceTimeDijkstra::distance(int node_id, int time) {
-    Node* node = nullptr;
-
-    if (time < 0) {
-        double min_distance = -1;
-        for (int t = 0; t <= time_horizon_; t++) {
-            int st = node_id + t * env_size_;
-            if (nodes_.count(st) && nodes_[st].closed) {
-                if (min_distance == -1 || nodes_[st].distance < min_distance) {
-                    min_distance = nodes_[st].distance;
-                    node = &nodes_[st];
-                }
-            }
-        }
-    }
-    else {
-        int st = node_id + time * env_size_;
-        if (nodes_.count(st))
-            node = &nodes_[st];
-    }
-
-    if (!node || !node->closed)
-        node = search(node_id, time);
-
-    if (node)
-        return node->distance;
-
-    return -1;  // inf
+    Node* node = get_node(node_id, time);
+    return node ? node->distance : -1;
 }
-
 
 Path ResumableSpaceTimeDijkstra::find_path(int node_id) {
     return find_path(node_id, -1);
 }
 
 Path ResumableSpaceTimeDijkstra::find_path(int node_id, int time) {
-    Node* node = nullptr;
+    Node* node = get_node(node_id, time);
+    return node ? reconstruct_path(node) : Path{};
+}
 
+ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::get_node(int node_id, int time) {
+    if (is_stale())
+        reset();
+
+    Node* node = nullptr;
     if (time < 0) {
-        double min_distance = -1;
         for (int t = 0; t <= time_horizon_; t++) {
-            int st = node_id + t * env_size_;
-            if (nodes_.count(st) && nodes_[st].closed) {
-                if (min_distance == -1 || nodes_[st].distance < min_distance) {
-                    min_distance = nodes_[st].distance;
-                    node = &nodes_[st];
-                }
-            }
+            auto it = nodes_.find(state_key(node_id, t));
+            if (it == nodes_.end() || !it->second.closed)
+                continue;
+            if (!node || it->second.distance < node->distance)
+                node = &it->second;
         }
     }
     else {
-        int st = node_id + time * env_size_;
-        if (nodes_.count(st) && nodes_[st].closed)
-            node = &nodes_[st];
+        auto it = nodes_.find(state_key(node_id, time));
+        if (it != nodes_.end() && it->second.closed)
+            node = &it->second;
     }
 
-    if (!node)
-        node = search(node_id, time);
-
-    if (node)
-        return reconstruct_path(node);
-
-    return {};
+    return node ? node : search(node_id, time);
 }
 
 ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::search(int goal, int time) {
@@ -101,17 +65,17 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::search(int goal, i
         int next_time = current->time + 1;
         double distance = current->distance + cost;
 
-        int st = node_id + next_time * env_size_;
-        if (!nodes_.count(st)) {
-            nodes_.emplace(st, Node(current, node_id, next_time, distance));
-            openset_.push({distance, &nodes_.at(st)});
+        auto [it, inserted] = nodes_.try_emplace(
+            state_key(node_id, next_time), current, node_id, next_time, distance
+        );
+        Node& node = it->second;
+        if (!inserted) {
+            if (distance >= node.distance)
+                return;
+            node.distance = distance;
+            node.parent = current;
         }
-        else if (nodes_.at(st).distance > distance) {
-            Node& n = nodes_.at(st);
-            n.distance = distance;
-            n.parent = current;
-            openset_.push({distance, &n});
-        }
+        openset_.push({distance, &node});
     };
 
     while (!openset_.empty()) {

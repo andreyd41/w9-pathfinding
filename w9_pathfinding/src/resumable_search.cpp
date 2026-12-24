@@ -2,31 +2,20 @@
 
 
 ResumableBFS::ResumableBFS(Env* env, int start, bool reverse) : ResumableSearch(env, start, reverse) {
-    nodes_.resize(env->size());
-
-    openset_.push(start);
-    Node &n0 = nodes_[start];
-    n0.distance = 0;
+    reset();
 }
 
-void ResumableBFS::reset() {
-    std::queue<int> empty;
-    std::swap(openset_, empty);
-    for (Node &node : nodes_)
-        node.clear();
-
+void ResumableBFS::reset_search() {
+    nodes_.assign(env->size(), Node());
+    openset_ = {};
     openset_.push(start_);
     nodes_[start_].distance = 0;
 }
 
-void ResumableBFS::set_start_node(int start) {
-    if (start_ != start) {
-        start_ = start;
-        reset();
-    }
-}
-
 double ResumableBFS::distance(int node_id) {
+    if (is_stale())
+        reset();
+
     Node& node = nodes_[node_id];
     if (node.distance < 0)
         search(node_id);
@@ -46,11 +35,7 @@ Path ResumableBFS::reconstruct_path(int node_id) {
 }
 
 Path ResumableBFS::find_path(int node_id) {
-    Node& node = nodes_[node_id];
-    if (node.distance < 0)
-        search(node_id);
-
-    if (node.distance >= 0)
+    if (distance(node_id) >= 0)
         return reconstruct_path(node_id);
 
     return {};
@@ -78,32 +63,21 @@ void ResumableBFS::search(int node_id) {
 }
 
 ResumableAStar::ResumableAStar(Env* env, int start, bool reverse) : ResumableSearch(env, start, reverse) {
-    nodes_.resize(env->size());
-
-    openset_.push({0, start});
-    Node &n0 = nodes_[start];
-    n0.distance = 0;
+    reset();
 }
 
-void ResumableAStar::clear() {
-    openset_ = Queue();
-    for (Node& node : nodes_)
-        node.clear();
-}
-
-void ResumableAStar::set_start_node(int start) {
-    if (start_ != start) {
-        start_ = start;
-        end_ = -1;
-        clear();
-
-        openset_.push({0, start});
-        Node &n0 = nodes_[start];
-        n0.distance = 0;
-    }
+void ResumableAStar::reset_search() {
+    end_ = -1;
+    nodes_.assign(env->size(), Node());
+    openset_ = {};
+    openset_.push({0, start_});
+    nodes_[start_].distance = 0;
 }
 
 double ResumableAStar::distance(int node_id) {
+    if (is_stale())
+        reset();
+
     Node& node = nodes_[node_id];
     if (!node.closed)
         search(node_id);
@@ -123,11 +97,7 @@ Path ResumableAStar::reconstruct_path(int node_id) {
 }
 
 Path ResumableAStar::find_path(int node_id) {
-    Node& node = nodes_[node_id];
-    if (!node.closed)
-        search(node_id);
-
-    if (node.distance >= 0)
+    if (distance(node_id) >= 0)
         return reconstruct_path(node_id);
 
     return {};
@@ -175,31 +145,20 @@ void ResumableAStar::search(int node_id) {
 }
 
 ResumableDijkstra::ResumableDijkstra(Env* env, int start, bool reverse) : ResumableSearch(env, start, reverse) {
-    nodes_.resize(env->size());
-
-    openset_.push({0, start});
-    Node &n0 = nodes_[start]; 
-    n0.distance = 0;
+    reset();
 }
 
-void ResumableDijkstra::clear() {
-    openset_ = Queue();
-    for (Node &node : nodes_)
-        node.clear();
-}
-
-void ResumableDijkstra::set_start_node(int start) {
-    if (start_ != start) {
-        start_ = start;
-        clear();
-
-        openset_.push({0, start});
-        Node &n0 = nodes_[start];
-        n0.distance = 0;
-    }
+void ResumableDijkstra::reset_search() {
+    nodes_.assign(env->size(), Node());
+    openset_ = {};
+    openset_.push({0, start_});
+    nodes_[start_].distance = 0;
 }
 
 double ResumableDijkstra::distance(int node_id) {
+    if (is_stale())
+        reset();
+
     Node& node = nodes_[node_id];
     if (!node.closed)
         search(node_id);
@@ -219,11 +178,7 @@ Path ResumableDijkstra::reconstruct_path(int node_id) {
 }
 
 Path ResumableDijkstra::find_path(int node_id) {
-    Node& node = nodes_[node_id];
-    if (!node.closed)
-        search(node_id);
-
-    if (node.distance >= 0)
+    if (distance(node_id) >= 0)
         return reconstruct_path(node_id);
 
     return {};

@@ -87,7 +87,7 @@ void GridEnv::update_weight(int node, double w) {
     if (w >= 0 && (min_weight_ == -1 || min_weight_ > w))
         min_weight_ = w;
 
-    weights_.at(node) = w;
+    set_option(weights_.at(node), w);
 }
 
 void GridEnv::set_weights(vector<double> &weights) {
@@ -104,15 +104,19 @@ void GridEnv::set_weights(vector<double> &weights) {
             min_weight = w;
     }
 
-    min_weight_ = min_weight;
     weights_ = weights;
+    min_weight_ = min_weight;
+    mark_changed();
 }
 
 void GridEnv::set_pause_weight(double w) {
     if (w < 0)
         throw std::invalid_argument("Pause weight must be non-negative");
+    if (pause_weights_.empty() && pause_weight_ == w)
+        return;
     pause_weight_ = w;
     pause_weights_.clear();
+    mark_changed();
 }
 
 void GridEnv::set_pause_weights(vector<double> &weights) {
@@ -127,6 +131,7 @@ void GridEnv::set_pause_weights(vector<double> &weights) {
     }
 
     pause_weights_ = weights;
+    mark_changed();
 }
 
 double GridEnv::get_pause_weight(int node) const {

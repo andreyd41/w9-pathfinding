@@ -159,6 +159,39 @@ class TestMAPF(unittest.TestCase):
         graph = Graph(3, edges=[(0, 1)])
         self.assert_paths(graph, starts=[0], goals=[2], expected=[])
 
+    def test_solver_reuse_after_graph_edits(self):
+        starts, goals = [0], [2]
+        for a in self.ALGORITHMS:
+            with self.subTest(a["name"]):
+                graph = Graph(3, directed=True, edges=[(0, 1)])
+                solver = a["class"](graph)
+                params = a.get("params", {})
+                self.assertEqual(solver.mapf(starts, goals, **params), [])
+
+                graph.add_edges([(1, 2)])
+                self.assertEqual(solver.mapf(starts, goals, **params), [[0, 1, 2]])
+
+                graph.reverse(inplace=True)
+                self.assertEqual(solver.mapf(starts, goals, **params), [])
+
+    def test_solver_reuse_after_grid_edits(self):
+        start, obstacle, goal = (0, 0), (1, 0), (2, 0)
+        starts, goals = [start], [goal]
+        for a in self.ALGORITHMS:
+            with self.subTest(a["name"]):
+                grid = Grid([[1, -1, 1]])
+                solver = a["class"](grid)
+                params = a.get("params", {})
+                self.assertEqual(solver.mapf(starts, goals, **params), [])
+
+                grid.remove_obstacle(obstacle)
+                self.assertEqual(
+                    solver.mapf(starts, goals, **params), [[start, obstacle, goal]]
+                )
+
+                grid.add_obstacle(obstacle)
+                self.assertEqual(solver.mapf(starts, goals, **params), [])
+
     def test_solver_reuse_after_timeout(self):
         # CBS and GCBS check the timeout only after finding a conflict.
         grid = Grid(width=3, height=1, edge_collision=False)

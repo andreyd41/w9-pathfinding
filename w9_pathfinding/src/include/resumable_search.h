@@ -5,18 +5,36 @@
 
 class ResumableSearch {
     public:
-        Env* env;
-        ResumableSearch(Env* env, int start, bool reverse=false) : env(env), start_(start), reverse_(reverse) {};
-        virtual ~ResumableSearch() {};
+        Env* const env;
+        ResumableSearch(Env* env, int start, bool reverse=false)
+            : env(env), start_(start), reverse_(reverse) {}
+        virtual ~ResumableSearch() = default;
 
         int start_node() {return start_;};
-        virtual void set_start_node(int start) = 0;
+        virtual bool is_stale() const { return env_revision_ != env->revision(); }
+
+        void set_start_node(int start) {
+            if (start_ != start || is_stale()) {
+                start_ = start;
+                reset();
+            }
+        }
+
+        void reset() {
+            reset_search();
+            env_revision_ = env->revision();
+        }
+
         virtual double distance(int node_id) = 0;
         virtual Path find_path(int node_id) = 0;
 
     protected:
         int start_;
         bool reverse_;
+
+    private:
+        std::uint64_t env_revision_ = 0;
+        virtual void reset_search() = 0;
 };
 
 
@@ -26,23 +44,17 @@ class ResumableBFS : public ResumableSearch {
         int parent;
 
         Node() : distance(-1), parent(-1) {};
-
-        void clear() {
-            distance = -1;
-            parent = -1;
-        }
     };
 
     public:
         ResumableBFS(Env* env, int start, bool reverse=false);
         double distance(int node_id);
         Path find_path(int node_id);
-        void set_start_node(int start);
-        void reset();
 
     private:
         vector<Node> nodes_;
         std::queue<int> openset_;
+        void reset_search() override;
         void search(int node_id);
         Path reconstruct_path(int node_id);
 };
@@ -58,25 +70,18 @@ class ResumableDijkstra : public ResumableSearch {
         bool closed;
 
         Node() : distance(-1), parent(-1), closed(false) {};
-
-        void clear() {
-            distance = -1;
-            parent = -1;
-            closed = false;
-        }
     };
 
     public:
         ResumableDijkstra(Env* env, int start, bool reverse=false);
         double distance(int node_id);
         Path find_path(int node_id);
-        void set_start_node(int start);
 
     private:
         vector<Node> nodes_;
         Queue openset_;
         void search(int node_id);
-        void clear();
+        void reset_search() override;
         Path reconstruct_path(int node_id);
 };
 
@@ -93,26 +98,18 @@ class ResumableAStar : public ResumableSearch {
         bool closed;
 
         Node() : distance(-1), parent(-1), f(0), closed(false) {};
-
-        void clear() {
-            distance = -1;
-            parent = -1;
-            f = 0;
-            closed = false;
-        }
     };
 
     public:
         ResumableAStar(Env* env, int start, bool reverse=false);
         double distance(int node_id);
         Path find_path(int node_id);
-        void set_start_node(int start);
 
     private:
         int end_ = -1;
         vector<Node> nodes_;
         Queue openset_;
         void search(int node_id);
-        void clear();
+        void reset_search() override;
         Path reconstruct_path(int node_id);
 };

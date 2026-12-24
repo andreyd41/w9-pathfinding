@@ -29,6 +29,7 @@ void Graph::set_coordinates(vector<vector<double>> &coordinates) {
         }
     }
     coordinates_ = coordinates;
+    mark_changed();
 }
 
 size_t Graph::size() const {
@@ -49,6 +50,7 @@ void Graph::add_edge(int start, int end, double cost) {
     edges_[start].push_back(Edge(end, cost));
     if (!reversed_edges_.empty())
         reversed_edges_[end].push_back(Edge(start, cost));
+    mark_changed();
 }
 
 void Graph::add_edges(vector<int> starts, vector<int> ends, vector<double> costs) {
@@ -69,6 +71,7 @@ void Graph::disconnect_node(int node) {
         edges.erase(first_removed, edges.end());
     }
     reversed_edges_.clear();
+    mark_changed();
 }
 
 vector<vector<double>> Graph::get_edges() const {

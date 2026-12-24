@@ -1249,7 +1249,7 @@ cdef class Grid(_GridEnv):
         """
         Whether the grid wraps horizontally (left/right edges connect).
         """
-        return self._obj.passable_left_right_border
+        return self._obj.get_passable_left_right_border()
 
     @passable_left_right_border.setter
     def passable_left_right_border(self, bool _b):
@@ -1261,14 +1261,14 @@ cdef class Grid(_GridEnv):
         _b : bool
             Whether to allow movement across the left/right grid borders.
         """
-        self._obj.passable_left_right_border = _b
+        self._obj.set_passable_left_right_border(_b)
 
     @property
     def passable_up_down_border(self) -> bool:
         """
         Whether the grid wraps vertically (top/bottom edges connect).
         """
-        return self._obj.passable_up_down_border
+        return self._obj.get_passable_up_down_border()
 
     @passable_up_down_border.setter
     def passable_up_down_border(self, bool _b):
@@ -1280,14 +1280,14 @@ cdef class Grid(_GridEnv):
         _b : bool
             Whether to allow movement across the top/bottom grid borders.
         """
-        self._obj.passable_up_down_border = _b
+        self._obj.set_passable_up_down_border(_b)
 
     @property
     def diagonal_movement_cost_multiplier(self) -> double:
         """
         Multiplier applied to the cost of diagonal movement.
         """
-        return self._obj.diagonal_movement_cost_multiplier
+        return self._obj.get_diagonal_movement_cost_multiplier()
 
     @diagonal_movement_cost_multiplier.setter
     def diagonal_movement_cost_multiplier(self, double m):
@@ -1307,7 +1307,7 @@ cdef class Grid(_GridEnv):
         """
         if not 1 <= m <= 2:
             raise ValueError("diagonal_movement_cost_multiplier must be in range [1, 2].")
-        self._obj.diagonal_movement_cost_multiplier = m
+        self._obj.set_diagonal_movement_cost_multiplier(m)
 
     def show_path(self, path):
         """
@@ -1502,7 +1502,7 @@ cdef class Grid3D(_GridEnv):
         """
         Whether the grid allows wraparound movement across opposite borders (along any axis).
         """
-        return self._obj.passable_borders
+        return self._obj.get_passable_borders()
 
     @passable_borders.setter
     def passable_borders(self, bool _b):
@@ -1514,7 +1514,7 @@ cdef class Grid3D(_GridEnv):
         _b : bool
             Whether to allow movement across opposite borders.
         """
-        self._obj.passable_borders = _b
+        self._obj.set_passable_borders(_b)
 
     @property
     def shape(self):
@@ -1697,7 +1697,7 @@ cdef class HexGrid(_GridEnv):
         """
         Whether the grid wraps horizontally (left/right edges connect).
         """
-        return self._obj.passable_left_right_border
+        return self._obj.get_passable_left_right_border()
 
     @passable_left_right_border.setter
     def passable_left_right_border(self, bool _b):
@@ -1720,14 +1720,14 @@ cdef class HexGrid(_GridEnv):
                 "With flat_top layout the left-right border can only be passable, "
                 "if the width is even"
             )
-        self._obj.passable_left_right_border = _b
+        self._obj.set_passable_left_right_border(_b)
 
     @property
     def passable_up_down_border(self) -> bool:
         """
         Whether the grid wraps vertically (top/bottom edges connect).
         """
-        return self._obj.passable_up_down_border
+        return self._obj.get_passable_up_down_border()
 
     @passable_up_down_border.setter
     def passable_up_down_border(self, bool _b):
@@ -1750,7 +1750,7 @@ cdef class HexGrid(_GridEnv):
                 "With pointy_top layout the up-down border can only be passable, "
                 "if the height is even"
             )
-        self._obj.passable_up_down_border = _b
+        self._obj.set_passable_up_down_border(_b)
 
     def to_dict(self):
         return {

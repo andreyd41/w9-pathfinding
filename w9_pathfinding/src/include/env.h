@@ -1,6 +1,7 @@
 #pragma once
 
 #include <cmath>
+#include <cstdint>
 #include <memory>
 #include <queue>
 #include <array>
@@ -28,6 +29,10 @@ class Env {
     public:
         Env() {};
         virtual ~Env() {};
+
+        std::uint64_t revision() const {
+            return revision_;
+        }
 
         // Returns the number of nodes (vertices) in the environment.
         virtual size_t size() const = 0;
@@ -63,18 +68,33 @@ class Env {
         }
 
     protected:
+        void mark_changed() {
+            ++revision_;
+        }
+
+        template<typename T>
+        void set_option(T& option, T value) {
+            if (option != value) {
+                option = value;
+                mark_changed();
+            }
+        }
+
         // the minimum value in weights, used in the heuristic function (estimate_distance)
         double min_weight_ = 1.0;
 
-    // For multi agent path finding
     private:
+        // Incremented on edits so cached searches can detect stale results.
+        std::uint64_t revision_ = 0;
+
+        // For multi agent path finding
         // if edge_collision_ is true, two agents can not pass on the same edge
         // at the same time in two different directions
         bool edge_collision_ = false;
 
     public:
         virtual void set_edge_collision(bool b) {
-            edge_collision_ = b;
+            set_option(edge_collision_, b);
         }
 
         bool edge_collision() const {
@@ -124,6 +144,8 @@ class GridEnv : public Env {
 
         void clear_weights() {
             std::fill(weights_.begin(), weights_.end(), 1);
+            min_weight_ = 1;
+            mark_changed();
         }
 
         void update_weight(int node, double w);
@@ -135,8 +157,7 @@ class GridEnv : public Env {
         vector<double> get_pause_weights() const;
 
         void clear_pause_weights() {
-            pause_weights_.clear();
-            pause_weight_ = 1;
+            set_pause_weight(1);
         }
 
     protected:
