@@ -11,7 +11,7 @@ class ResumableSearch {
         virtual ~ResumableSearch() = default;
 
         int start_node() {return start_;};
-        bool is_stale() const { return env_revision_ != env->revision(); }
+        virtual bool is_stale() const { return env_revision_ != env->revision(); }
 
         void set_start_node(int start) {
             if (start_ != start || is_stale()) {

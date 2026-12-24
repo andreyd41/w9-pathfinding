@@ -11,6 +11,9 @@ void ResumableSpaceTimeDijkstra::reset_search() {
     openset_ = Queue();
     nodes_.clear();
     env_size_ = env->size();
+    if (rt_)
+        rt_revision_ = rt_->revision();
+
     auto start = nodes_.try_emplace(state_key(start_, 0), nullptr, start_, 0, 0).first;
     openset_.push({0, &start->second});
 }

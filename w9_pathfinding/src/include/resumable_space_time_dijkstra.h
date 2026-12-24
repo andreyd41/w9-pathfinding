@@ -18,6 +18,10 @@ class ResumableSpaceTimeDijkstra : public ResumableSearch {
             const ReservationTable *rt
         );
 
+        bool is_stale() const override {
+            return ResumableSearch::is_stale() || (rt_ && rt_revision_ != rt_->revision());
+        }
+
         // Returns the minimal cost from (start, 0) to (node_id, t)
         // for any t <= terminal_time. If unreachable, returns -1.
         double distance(int node_id) override;
@@ -51,6 +55,7 @@ class ResumableSpaceTimeDijkstra : public ResumableSearch {
         std::uint64_t env_size_ = 0;
         int time_horizon_ = 0;
         const ReservationTable* rt_;
+        std::uint64_t rt_revision_ = 0;
 
         typedef pair<double, Node*> key;
         struct KeyCompare {
