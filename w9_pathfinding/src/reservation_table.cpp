@@ -17,6 +17,7 @@ ReservationTable& ReservationTable::operator=(const ReservationTable& rt) {
     if (env_size != rt.env_size) {
         throw std::invalid_argument("env_size should be the same");
     }
+    mark_changed();
     vertex_constraints_ = rt.vertex_constraints_;
     edge_constraints_ = rt.edge_constraints_;
     semi_static_constraints_ = rt.semi_static_constraints_;
@@ -25,20 +26,21 @@ ReservationTable& ReservationTable::operator=(const ReservationTable& rt) {
 }
 
 void ReservationTable::add_vertex_constraint(int time, int node_id) {
+    mark_changed();
     if (time > max_time_)
         max_time_ = time;
     vertex_constraints_.insert(state_key(node_id, time));
 }
 
 void ReservationTable::add_edge_constraint(int time, int n1, int n2) {
+    mark_changed();
     edge_constraints_[state_key(n1, time)].insert(n2);
 }
 
 void ReservationTable::add_semi_static_constraint(int time, int node_id) {
-    if (semi_static_constraints_.count(node_id))
-        semi_static_constraints_[node_id] = std::min(time, semi_static_constraints_[node_id]);
-    else
-        semi_static_constraints_[node_id] = time;
+    mark_changed();
+    auto it = semi_static_constraints_.try_emplace(node_id, time).first;
+    it->second = std::min(it->second, time);
 }
 
 bool ReservationTable::is_reserved(int time, int node_id) const {
@@ -71,6 +73,7 @@ void ReservationTable::add_path(
     bool reserve_destination,
     bool add_edge_constraints
 ) {
+    mark_changed();
     if (path.empty())
         return;
 

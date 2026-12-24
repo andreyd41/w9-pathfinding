@@ -1,7 +1,6 @@
 #pragma once
 
 #include <vector>
-#include <cassert>
 #include <cstdint>
 #include <iostream>
 #include <unordered_set>
@@ -20,6 +19,10 @@ class ReservationTable {
 
         ReservationTable& operator=(const ReservationTable& rt);
 
+        std::uint64_t revision() const {
+            return revision_;
+        }
+
         void add_vertex_constraint(int time, int node_id);
         void add_edge_constraint(int time, int n1, int n2);
         void add_semi_static_constraint(int time, int node_id);
@@ -35,6 +38,8 @@ class ReservationTable {
         bool empty() const;
 
     private:
+        // Incremented on edits so cached searches can detect stale results.
+        std::uint64_t revision_ = 0;
         int max_time_ = 0;
 
         // nodes in space-time reserved by other agents
@@ -48,6 +53,10 @@ class ReservationTable {
         // edges in space-time reserved by other agents
         // (time, node_id) -> {node_id, ...}
         std::unordered_map<std::uint64_t, std::unordered_set<int>> edge_constraints_;
+
+        void mark_changed() {
+            ++revision_;
+        }
 
         std::uint64_t state_key(int node_id, int time) const {
             return static_cast<std::uint64_t>(time) * env_size + node_id;
