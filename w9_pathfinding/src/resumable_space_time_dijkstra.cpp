@@ -11,8 +11,8 @@ void ResumableSpaceTimeDijkstra::reset_search() {
     openset_ = Queue();
     nodes_.clear();
     env_size_ = env->size();
-    nodes_.emplace(start_, Node(nullptr, start_, 0, 0));
-    openset_.push({0, &nodes_.at(start_)});
+    auto start = nodes_.try_emplace(state_key(start_, 0), nullptr, start_, 0, 0).first;
+    openset_.push({0, &start->second});
 }
 
 double ResumableSpaceTimeDijkstra::distance(int node_id) {
@@ -40,7 +40,7 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::get_node(int node_
     Node* node = nullptr;
     if (time < 0) {
         for (int t = 0; t <= time_horizon_; t++) {
-            auto it = nodes_.find(node_id + t * env_size_);
+            auto it = nodes_.find(state_key(node_id, t));
             if (it == nodes_.end() || !it->second.closed)
                 continue;
             if (!node || it->second.distance < node->distance)
@@ -48,7 +48,7 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::get_node(int node_
         }
     }
     else {
-        auto it = nodes_.find(node_id + time * env_size_);
+        auto it = nodes_.find(state_key(node_id, time));
         if (it != nodes_.end() && it->second.closed)
             node = &it->second;
     }
@@ -62,17 +62,17 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::search(int goal, i
         int next_time = current->time + 1;
         double distance = current->distance + cost;
 
-        int st = node_id + next_time * env_size_;
-        if (!nodes_.count(st)) {
-            nodes_.emplace(st, Node(current, node_id, next_time, distance));
-            openset_.push({distance, &nodes_.at(st)});
+        auto [it, inserted] = nodes_.try_emplace(
+            state_key(node_id, next_time), current, node_id, next_time, distance
+        );
+        Node& node = it->second;
+        if (!inserted) {
+            if (distance >= node.distance)
+                return;
+            node.distance = distance;
+            node.parent = current;
         }
-        else if (nodes_.at(st).distance > distance) {
-            Node& n = nodes_.at(st);
-            n.distance = distance;
-            n.parent = current;
-            openset_.push({distance, &n});
-        }
+        openset_.push({distance, &node});
     };
 
     while (!openset_.empty()) {

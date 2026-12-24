@@ -48,7 +48,7 @@ class ResumableSpaceTimeDijkstra : public ResumableSearch {
                 parent(parent), node_id(node_id), time(time), distance(distance), closed(false) {}
         };
 
-        int env_size_ = 0;
+        std::uint64_t env_size_ = 0;
         int time_horizon_ = 0;
         const ReservationTable* rt_;
 
@@ -67,7 +67,11 @@ class ResumableSpaceTimeDijkstra : public ResumableSearch {
         typedef priority_queue<key, vector<key>, KeyCompare> Queue;
 
         Queue openset_;
-        std::unordered_map<int, Node> nodes_;
+        std::unordered_map<std::uint64_t, Node> nodes_;
+
+        std::uint64_t state_key(int node_id, int time) const {
+            return time * env_size_ + node_id;
+        }
 
         void reset_search() override;
         Node* get_node(int node_id, int time);
