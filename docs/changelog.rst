@@ -12,7 +12,8 @@ Release history
   after `Graph.reverse(inplace=True)`.
 - Fixed a bug that could cause `ResumableBFS` and `ResumableDijkstra` to return
   outdated paths and distances after environment edits. The same bug could
-  cause `SpaceTimeAStar`, `HCAStar`, and `ICTS` to miss valid paths.
+  cause `SpaceTimeAStar`, `HCAStar`, and `ICTS` to miss valid paths or return
+  longer paths than necessary after environment edits.
 - Fixed a bug that could cause `ResumableSpaceTimeDijkstra` to return outdated
   paths and distances after edits to the environment or reservation table.
 
