@@ -425,7 +425,7 @@ cdef class ResumableSpaceTimeDijkstra:
 
     Unlike standard Dijkstra's algorithm, results are cached and reused
     efficiently for multiple distance/path queries without re-running the
-    full search.
+    full search. Editing the environment restarts the search on the next query.
 
     It guarantees to find the optimal path in any environment.
 

@@ -272,9 +272,7 @@ cdef extern from "lacam.h":
 
 cdef extern from "resumable_space_time_dijkstra.h":
 
-    cdef cppclass ResumableSpaceTimeDijkstra:
+    cdef cppclass ResumableSpaceTimeDijkstra(ResumableSearch):
         ResumableSpaceTimeDijkstra(Env*, int, int, ReservationTable*) except +
         double distance(int, int)
         vector[int] find_path(int, int)
-        int start_node()
-        void set_start_node(int)
