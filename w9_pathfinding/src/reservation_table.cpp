@@ -89,7 +89,10 @@ void ReservationTable::add_path(
     }
 
     if (reserve_destination) {
-        semi_static_constraints_[path.back()] = start_time + path.size();
+        int node_id = path.back();
+        int time = start_time + path.size();
+        auto it = semi_static_constraints_.try_emplace(node_id, time).first;
+        it->second = std::min(it->second, time);
     }
 }
 

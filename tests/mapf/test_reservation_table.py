@@ -37,6 +37,16 @@ class TestReservationTable(unittest.TestCase):
         ):
             self.assertEqual(rt.is_reserved(time, (0, 1)), reserved)
 
+    def test_add_path_preserves_earlier_permanent_reservation(self):
+        grid = Grid(width=2, height=1)
+        rt = ReservationTable(grid)
+        goal = (1, 0)
+        rt.add_vertex_constraint(time=2, node=goal, permanent=True)
+        self.assertTrue(rt.is_reserved(2, goal))
+
+        rt.add_path([(0, 0), goal], start_time=4, reserve_destination=True)
+        self.assertTrue(rt.is_reserved(2, goal))
+
     def test_copy(self):
         grid = Grid(width=3, height=3)
         rt = ReservationTable(grid)

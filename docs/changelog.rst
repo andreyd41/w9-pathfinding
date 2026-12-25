@@ -16,6 +16,8 @@ Release history
   longer paths than necessary after environment edits.
 - Fixed a bug that could cause `ResumableSpaceTimeDijkstra` to return outdated
   paths and distances after edits to the environment or reservation table.
+- Fixed a bug where `ReservationTable.add_path()` with `reserve_destination=True`
+  could override an existing permanent reservation at the destination.
 
 **0.1.5** (2026-12-18)
 
