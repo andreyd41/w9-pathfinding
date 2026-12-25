@@ -45,8 +45,28 @@ jobs:
           path: dist/*.tar.gz
           if-no-files-found: error
 
-  wheels:
+  tests:
     needs: sdist
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+          sparse-checkout: tests
+      - uses: actions/setup-python@v6
+        with:
+          python-version: "3.12"
+      - uses: actions/download-artifact@v8
+        with:
+          name: dist-sdist
+          path: dist
+      - name: Install the source distribution and test dependencies
+        run: python -m pip install dist/*.tar.gz pytest pytest-subtests numpy "pydantic>=2.11.0"
+      - name: Run tests
+        run: python -m pytest tests -q
+
+  wheels:
+    needs: [sdist, tests]
     runs-on: ${{ matrix.os }}
     strategy:
       fail-fast: false
