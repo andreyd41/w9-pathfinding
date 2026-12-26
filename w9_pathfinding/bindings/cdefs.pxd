@@ -1,6 +1,7 @@
 from libcpp cimport bool, string
 from libcpp.pair cimport pair
 from libcpp.vector cimport vector
+from libcpp.unordered_map cimport unordered_map
 
 
 cdef extern from "env.h":
@@ -48,6 +49,7 @@ cdef extern from "reservation_table.h":
         void add_vertex_constraint(int, int)
         void add_edge_constraint(int, int, int)
         void add_semi_static_constraint(int, int)
+        const unordered_map[int, int]& get_semi_static_constraints()
         int last_time_reserved(int)
 
 

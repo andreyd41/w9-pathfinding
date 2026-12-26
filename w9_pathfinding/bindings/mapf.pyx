@@ -306,15 +306,18 @@ cdef class SpaceTimeAStar:
             Returns an empty list if no valid path is found.
         """
 
+        cdef cdefs.ReservationTable* crt = self._to_crt(reservation_table)
         cdef int min_terminal_time = 0
-        if stay_at_goal and reservation_table:
-            min_terminal_time = reservation_table._obj.last_time_reserved(goal)
+        if stay_at_goal and crt != NULL:
+            if crt.get_semi_static_constraints().count(goal):
+                return []
+            min_terminal_time = crt.last_time_reserved(goal)
 
         return self._obj.find_path_with_length_limit(
             start,
             goal,
             max_length,
-            self._to_crt(reservation_table),
+            crt,
             NULL,
             min_terminal_time
         )
@@ -376,6 +379,8 @@ cdef class SpaceTimeAStar:
         path to the goal is found within that depth, it is returned. Otherwise,
         a partial path is returned.
 
+        A path using the full search depth may be partial even if it ends at the goal.
+
         This method is particularly useful in scenarios where the environment may change in
         the near future — for example, in WHCA*-like algorithms or rolling-horizon planning —
         where computing the full path is unnecessary or even wasteful.
@@ -389,7 +394,8 @@ cdef class SpaceTimeAStar:
         search_depth : int, default=100
             Maximum number of time steps the planner is allowed to search
         stay_at_goal : bool, default=True
-            If True, ensures safety at the goal for all future steps.
+            If True, full paths ensure safety at the goal for all future steps.
+            Partial paths do not imply safety after their final time step.
         reservation_table : ReservationTable, optional
             Dynamic obstacles.
 
@@ -400,15 +406,19 @@ cdef class SpaceTimeAStar:
             Returns an empty list if no valid path is found.
         """
 
+        cdef cdefs.ReservationTable* crt = self._to_crt(reservation_table)
         cdef int min_terminal_time = 0
-        if stay_at_goal and reservation_table:
-            min_terminal_time = reservation_table._obj.last_time_reserved(goal)
+        if stay_at_goal and crt != NULL:
+            min_terminal_time = crt.last_time_reserved(goal)
+            if crt.get_semi_static_constraints().count(goal):
+                # No full path can stay here; keep searching for a partial path.
+                min_terminal_time = max(min_terminal_time, search_depth)
 
         return self._obj.find_path_with_depth_limit(
             start,
             goal,
             search_depth,
-            self._to_crt(reservation_table),
+            crt,
             NULL,
             min_terminal_time
         )
