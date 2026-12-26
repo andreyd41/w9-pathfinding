@@ -211,7 +211,7 @@ vector<vector<pair<int, double>>> maas::AStarSolver::get_neighbors(Node& node) {
             }
         }
         else {
-            auto reserved_edges = rt_->get_reserved_edges(time, p);
+            const auto& reserved_edges = rt_->get_reserved_edges(time, p);
             for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
                 if (!reserved_edges.count(n) && !rt_->is_reserved(time + 1, n)) {
                     double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
@@ -428,7 +428,7 @@ vector<pair<int, double>> maas::AStarODSolver::get_neighbors(Node& node) {
     }
     else {
         int time = node.time / num_agents_;
-        auto reserved_edges = rt_->get_reserved_edges(time, p);
+        const auto& reserved_edges = rt_->get_reserved_edges(time, p);
         for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
             if (!reserved_edges.count(n) && !rt_->is_reserved(time + 1, n)) {
                 double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;

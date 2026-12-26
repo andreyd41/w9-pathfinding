@@ -122,7 +122,7 @@ Path SpaceTimeAStar::find_path_with_depth_limit(
                 process_node(node_id, cost, current);
         }
         else {
-            auto reserved_edges = rt->get_reserved_edges(t, n);
+            const auto& reserved_edges = rt->get_reserved_edges(t, n);
             for (auto &[node_id, cost] : env->get_neighbors(n, false, true)) {
                 if (!reserved_edges.count(node_id) && !rt->is_reserved(t + 1, node_id))
                     process_node(node_id, cost, current);
@@ -194,7 +194,7 @@ Path SpaceTimeAStar::find_path_with_exact_length(
                 process_node(node_id, cost, current);
         }
         else {
-            auto reserved_edges = rt->get_reserved_edges(time, current->node_id);
+            const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
             for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
                 if (!reserved_edges.count(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);
@@ -270,7 +270,7 @@ Path SpaceTimeAStar::find_path_with_length_limit(
                 process_node(node_id, cost, current);
         }
         else {
-            auto reserved_edges = rt->get_reserved_edges(time, current->node_id);
+            const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
             for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
                 if (!reserved_edges.count(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);

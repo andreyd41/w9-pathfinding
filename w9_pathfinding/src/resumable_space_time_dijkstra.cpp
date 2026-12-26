@@ -95,7 +95,7 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::search(int goal, i
                     process_node(node_id, cost, current);
             }
             else {
-                auto reserved_edges = rt_->get_reserved_edges(t, n);
+                const auto& reserved_edges = rt_->get_reserved_edges(t, n);
                 for (auto &[node_id, cost] : env->get_neighbors(n, false, true)) {
                     if (!reserved_edges.count(node_id) && !rt_->is_reserved(t + 1, node_id))
                         process_node(node_id, cost, current);

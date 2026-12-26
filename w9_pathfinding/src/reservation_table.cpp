@@ -60,11 +60,13 @@ bool ReservationTable::is_reserved_edge(int time, int n1, int n2) const {
     return it != edge_constraints_.end() && it->second.count(n2);
 }
 
-std::unordered_set<int> ReservationTable::get_reserved_edges(int time, int node_id) const {
+const std::unordered_set<int>& ReservationTable::get_reserved_edges(int time, int node_id) const {
     auto it = edge_constraints_.find(state_key(node_id, time));
-    if (it == edge_constraints_.end())
-        return {};
-    return it->second;
+    if (it != edge_constraints_.end())
+        return it->second;
+
+    static const std::unordered_set<int> empty;
+    return empty;
 }
 
 void ReservationTable::add_path(
