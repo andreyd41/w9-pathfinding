@@ -1,7 +1,6 @@
 #include "include/space_time_a_star.h"
 
-
-SpaceTimeAStar::SpaceTimeAStar(Env* env) : env(env), rrs_(nullptr) {
+SpaceTimeAStar::SpaceTimeAStar(Env* env) : env(env), env_size_(env->size()), rrs_(nullptr) {
 }
 
 Path SpaceTimeAStar::reconstruct_path(int start, Node* node) {
@@ -37,15 +36,16 @@ ResumableSearch* SpaceTimeAStar::ensure_rrs(ResumableSearch* rrs, int goal) {
 }
 
 SpaceTimeAStar::Node& SpaceTimeAStar::relax_node(
-    NodeMap& nodes, Queue& openset, int env_size, Node* parent,
+    NodeMap& nodes, Queue& openset, Node* parent,
     int node_id, double cost, double heuristic
-) {
+) const {
     int time = parent->time + 1;
-    int st = node_id + time * env_size;
     double distance = parent->distance + cost;
     double f = distance + heuristic;
 
-    auto [it, inserted] = nodes.try_emplace(st, parent, node_id, time, distance, f);
+    auto [it, inserted] = nodes.try_emplace(
+        state_key(node_id, time), parent, node_id, time, distance, f
+    );
     Node& node = it->second;
     if (inserted) {
         openset.push({f, &node});
@@ -80,20 +80,21 @@ Path SpaceTimeAStar::find_path_with_depth_limit(
         return {};
     }
 
-    int env_size = env->size();
     int max_terminal_time = start_time + search_depth;
 
     Queue openset;
 
     NodeMap nodes;
-    auto root = nodes.try_emplace(start, nullptr, start, start_time, 0, f0).first;
+    auto root = nodes.try_emplace(
+        state_key(start, start_time), nullptr, start, start_time, 0, f0
+    ).first;
     openset.push({0, &root->second});
 
     auto process_node = [&] (int node_id, double cost, Node* current) -> Node* {
         double h = rrs->distance(node_id);
         if (h == -1)
             return nullptr;
-        return &relax_node(nodes, openset, env_size, current, node_id, cost, h);
+        return &relax_node(nodes, openset, current, node_id, cost, h);
     };
 
     while (!openset.empty()) {
@@ -146,18 +147,19 @@ Path SpaceTimeAStar::find_path_with_exact_length(
     const ReservationTable *rt,
     int start_time
 ) {
-    int env_size = env->size();
     int terminal_time = start_time + length;
 
     Queue openset;
 
     NodeMap nodes;
-    auto root = nodes.try_emplace(start, nullptr, start, start_time, 0, 0).first;
+    auto root = nodes.try_emplace(
+        state_key(start, start_time), nullptr, start, start_time, 0, 0
+    ).first;
     openset.push({0, &root->second});
 
     auto process_node = [&] (int node_id, double cost, Node* current) {
         double h = env->has_heuristic() ? env->estimate_distance(node_id, goal) : 0;
-        relax_node(nodes, openset, env_size, current, node_id, cost, h);
+        relax_node(nodes, openset, current, node_id, cost, h);
     };
 
     while (!openset.empty()) {
@@ -207,18 +209,19 @@ Path SpaceTimeAStar::find_path_with_length_limit(
     if (rrs_.distance(start) < 0)
         return {};
 
-    int env_size = env->size();
     int terminal_time = start_time + max_length;
 
     Queue openset;
 
     NodeMap nodes;
-    auto root = nodes.try_emplace(start, nullptr, start, start_time, 0, 0).first;
+    auto root = nodes.try_emplace(
+        state_key(start, start_time), nullptr, start, start_time, 0, 0
+    ).first;
     openset.push({0, &root->second});
 
     auto process_node = [&] (int node_id, double cost, Node* current) {
         double h = rrs_.distance(node_id);
-        relax_node(nodes, openset, env_size, current, node_id, cost, h);
+        relax_node(nodes, openset, current, node_id, cost, h);
     };
 
     while (!openset.empty()) {

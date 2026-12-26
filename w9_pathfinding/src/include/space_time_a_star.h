@@ -1,5 +1,6 @@
 #pragma once
 
+#include <cstdint>
 #include <memory>
 #include "mapf.h"
 #include "resumable_search.h"
@@ -68,6 +69,7 @@ class SpaceTimeAStar {
         );
 
     private:
+        const std::uint64_t env_size_;
         std::unique_ptr<ResumableSearch> rrs_;
         typedef pair<double, Node*> key;
 
@@ -83,11 +85,15 @@ class SpaceTimeAStar {
             }
         };
 
-        using NodeMap = std::unordered_map<int, Node>;
+        using NodeMap = std::unordered_map<std::uint64_t, Node>;
         using Queue = priority_queue<key, vector<key>, KeyCompare>;
 
-        static Node& relax_node(NodeMap& nodes, Queue& openset, int env_size, Node* parent,
-                                int node_id, double cost, double heuristic);
+        std::uint64_t state_key(int node_id, int time) const {
+            return time * env_size_ + node_id;
+        }
+
+        Node& relax_node(NodeMap& nodes, Queue& openset, Node* parent,
+                         int node_id, double cost, double heuristic) const;
         ResumableSearch* ensure_rrs(ResumableSearch* rrs, int goal);
         Path reconstruct_path(int start, Node* node);
 };
