@@ -83,6 +83,11 @@ class SpaceTimeAStar {
             }
         };
 
+        using NodeMap = std::unordered_map<int, Node>;
+        using Queue = priority_queue<key, vector<key>, KeyCompare>;
+
+        static Node& relax_node(NodeMap& nodes, Queue& openset, int env_size, Node* parent,
+                                int node_id, double cost, double heuristic);
         ResumableSearch* ensure_rrs(ResumableSearch* rrs, int goal);
         Path reconstruct_path(int start, Node* node);
 };
