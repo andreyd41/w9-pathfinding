@@ -72,17 +72,6 @@ namespace icts {
             bool get_result_and_prune(int time, dint positions, std::map<pair<int, dint>, bool>& mem);
     };
 
-    struct ICTNode {
-        // Increasing Cost Tree Node
-
-        public:
-            vector<int> costs;
-
-            ICTNode(vector<int>& costs);
-
-            std::string to_str();
-    };
-
     class LowLevel {
         // Low-level search
 
@@ -95,7 +84,7 @@ namespace icts {
                 const ReservationTable *rt,
                 time_point<high_resolution_clock> terminate_time
             );
-            vector<Path> search(vector<int>& costs);
+            vector<Path> search(vector<int>& path_lengths);
 
         private:
             Env* env_;

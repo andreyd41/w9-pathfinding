@@ -1,4 +1,5 @@
 #include "include/icts.h"
+#include <utility>
 
 
 icts::ResumableBFS::ResumableBFS(Env* env, int start, int goal, const ReservationTable* rt) :
@@ -260,19 +261,6 @@ bool icts::MDD2::get_result_and_prune(int time, dint positions, std::map<pair<in
     return result;
 }
 
-icts::ICTNode::ICTNode(vector<int>& costs) : costs(costs) {
-}
-
-std::string icts::ICTNode::to_str() {
-    std::string s;
-    for (int x : costs) {
-        if (!s.empty())
-            s += " ";
-        s += std::to_string(x);
-    }
-    return s;
-}
-
 icts::LowLevel::LowLevel(
     Env* env,
     vector<int>& starts,
@@ -292,10 +280,10 @@ icts::LowLevel::LowLevel(
     mdds_.resize(num_agents_);
 }
 
-vector<Path> icts::LowLevel::search(vector<int>& costs) {
+vector<Path> icts::LowLevel::search(vector<int>& path_lengths) {
     int max_depth = 0;
     for (int i = 0; i < num_agents_; i++) {
-        int depth = costs[i];
+        int depth = path_lengths[i];
         bfses_[i].set_depth(depth);
         mdds_[i] = MDD(bfses_[i]);
         max_depth = std::max(max_depth, depth);
@@ -428,12 +416,13 @@ vector<Path> icts::ICTS::mapf(
     auto terminate_time = begin_time + duration_cast<milliseconds>(duration<double>(max_time));
     int num_agents = starts.size();
 
-    std::queue<ICTNode> queue;
-    std::unordered_set<std::string> visited;
+    // Each queued vector specifies an exact path length for each agent.
+    std::queue<vector<int>> queue;
+    std::unordered_set<vector<int>, SpaceHash> visited;
     LowLevel low_level(env, starts, goals, ict_pruning, rt, terminate_time);
 
     {
-        vector<int> min_depths(num_agents);
+        vector<int> min_path_lengths(num_agents);
         for (size_t i = 0; i < starts.size(); i++) {
             int start = starts[i];
             int goal = goals[i];
@@ -451,38 +440,34 @@ vector<Path> icts::ICTS::mapf(
             if (path.empty())
                 return {};
 
-            min_depths[i] = path.size() - 1;
+            min_path_lengths[i] = path.size() - 1;
         }
 
-        ICTNode root(min_depths);
-        queue.push(root);
+        visited.insert(min_path_lengths);
+        queue.push(std::move(min_path_lengths));
         num_generated_nodes++;
-        visited.insert(root.to_str());
     }
 
     while (!queue.empty()) {
-        ICTNode node = queue.front();
+        auto path_lengths = std::move(queue.front());
         queue.pop();
 
-        vector<Path> paths = low_level.search(node.costs);
+        vector<Path> paths = low_level.search(path_lengths);
         if ((int)paths.size() == num_agents) {
             num_closed_nodes++;
             return paths;
         }
 
-        for (int i = 0; i < num_agents; i++) {
-            if (node.costs[i] + 1 > max_length)
+        for (int& path_length : path_lengths) {
+            if (path_length >= max_length)
                 continue;
 
-            ICTNode new_node(node.costs);
-            new_node.costs[i]++;
-
-            if (visited.count(new_node.to_str()))
-                continue;
-
-            queue.push(new_node);
-            num_generated_nodes++;
-            visited.insert(new_node.to_str());
+            ++path_length;
+            if (visited.insert(path_lengths).second) {
+                queue.push(path_lengths);
+                num_generated_nodes++;
+            }
+            --path_length;
         }
 
         num_closed_nodes++;
