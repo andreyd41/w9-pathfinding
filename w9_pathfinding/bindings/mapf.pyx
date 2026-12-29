@@ -309,7 +309,7 @@ cdef class SpaceTimeAStar:
         cdef cdefs.ReservationTable* crt = self._to_crt(reservation_table)
         cdef int min_terminal_time = 0
         if stay_at_goal and crt != NULL:
-            if crt.get_semi_static_constraints().count(goal):
+            if crt.has_permanent_constraint(goal):
                 return []
             min_terminal_time = crt.last_time_reserved(goal)
 
@@ -409,10 +409,11 @@ cdef class SpaceTimeAStar:
         cdef cdefs.ReservationTable* crt = self._to_crt(reservation_table)
         cdef int min_terminal_time = 0
         if stay_at_goal and crt != NULL:
-            min_terminal_time = crt.last_time_reserved(goal)
-            if crt.get_semi_static_constraints().count(goal):
+            if crt.has_permanent_constraint(goal):
                 # No full path can stay here; keep searching for a partial path.
-                min_terminal_time = max(min_terminal_time, search_depth)
+                min_terminal_time = search_depth
+            else:
+                min_terminal_time = crt.last_time_reserved(goal)
 
         return self._obj.find_path_with_depth_limit(
             start,

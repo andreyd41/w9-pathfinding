@@ -3,6 +3,13 @@ Release history
 
 `View on PyPI <https://pypi.org/project/w9-pathfinding/#history>`_
 
+**unpublished**
+
+- Fixed a bug where `SpaceTimeAStar.find_path()` and
+  `SpaceTimeAStar.find_path_with_length_limit()` with `stay_at_goal=True`
+  could ignore a permanent reservation for the goal node in the
+  `ReservationTable`.
+
 **0.1.6** (2026-12-26)
 
 - Added precompiled wheels so pip can install the library without a C++ compiler.
