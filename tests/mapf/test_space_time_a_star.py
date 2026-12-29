@@ -32,6 +32,71 @@ class TestSpaceTimeAStar(unittest.TestCase):
         graph.reverse(inplace=True)
         self.assertEqual(planner.find_path(0, 1), [])
 
+    def test_future_permanent_goal_reservation(self):
+        grid = Grid(width=2, height=1)
+        goal = (1, 0)
+        rt = ReservationTable(grid)
+        rt.add_vertex_constraint(time=3, node=goal, permanent=True)
+        planner = SpaceTimeAStar(grid)
+
+        for start in ((0, 0), goal):
+            with self.subTest(start=start):
+                self.assertEqual(planner.find_path(start, goal, reservation_table=rt), [])
+
+        self.assertEqual(
+            planner.find_path_with_length_limit(
+                (0, 0), goal, max_length=6, stay_at_goal=False, reservation_table=rt
+            ),
+            [(0, 0), goal],
+        )
+        self.assertEqual(
+            planner.find_path_with_exact_length((0, 0), goal, length=1, reservation_table=rt),
+            [(0, 0), goal],
+        )
+        self.assertEqual(
+            planner.find_path_with_exact_length((0, 0), goal, length=3, reservation_table=rt),
+            [],
+        )
+
+    def test_goal_safety_with_other_reservations(self):
+        grid = Grid(width=2, height=1)
+        start, goal = (0, 0), (1, 0)
+        planner = SpaceTimeAStar(grid)
+        rt = ReservationTable(grid)
+        rt.add_vertex_constraint(time=3, node=start, permanent=True)
+        self.assertEqual(planner.find_path(start, goal, reservation_table=rt), [start, goal])
+
+        rt = ReservationTable(grid)
+        rt.add_vertex_constraint(time=3, node=goal)
+        path = planner.find_path(start, goal, reservation_table=rt)
+        self.assertEqual(len(path), 5)
+        self.assertEqual(path[-1], goal)
+        self.assertFalse(any(rt.is_reserved(t, n) for t, n in enumerate(path)))
+
+    def test_depth_limit_with_future_permanent_goal_reservation(self):
+        grid = Grid(width=2, height=1)
+        goal = (1, 0)
+        rt = ReservationTable(grid)
+        rt.add_vertex_constraint(time=3, node=goal, permanent=True)
+        planner = SpaceTimeAStar(grid)
+
+        for start in ((0, 0), goal):
+            for depth in (0, 2, 4):
+                with self.subTest(start=start, depth=depth):
+                    path = planner.find_path_with_depth_limit(
+                        start, goal, search_depth=depth, reservation_table=rt
+                    )
+                    self.assertEqual(len(path), depth + 1)
+                    self.assertTrue(grid.is_valid_path(path))
+                    self.assertFalse(any(rt.is_reserved(t, n) for t, n in enumerate(path)))
+
+        self.assertEqual(
+            planner.find_path_with_depth_limit(
+                (0, 0), goal, search_depth=4, stay_at_goal=False, reservation_table=rt
+            ),
+            [(0, 0), goal],
+        )
+
     def test_with_directed_graph(self):
         graph = Graph(3, edges=[[0, 0], [0, 1], [1, 2]])
         rt = ReservationTable(graph)
