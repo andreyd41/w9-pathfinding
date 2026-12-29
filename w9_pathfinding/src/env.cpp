@@ -1,7 +1,7 @@
 #include "include/env.h"
 
 
-double Env::calculate_cost(Path& path) {
+double Env::calculate_cost(const Path& path) {
     if (path.size() <= 1)
         return 0;
 

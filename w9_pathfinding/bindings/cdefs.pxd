@@ -8,7 +8,7 @@ cdef extern from "env.h":
     cdef cppclass Env:
         Env() except +
         size_t size()
-        double calculate_cost(vector[int])
+        double calculate_cost(const vector[int]&)
         bool is_valid_path(vector[int])
         vector[pair[int, double]] get_neighbors(int, bool, bool)
         bool adjacent(int, int)
