@@ -5,6 +5,10 @@ Release history
 
 **unpublished**
 
+- Fixed a bug where `SpaceTimeAStar.find_path()` and
+  `SpaceTimeAStar.find_path_with_length_limit()` with `stay_at_goal=True`
+  could ignore a permanent reservation for the goal node in the
+  `ReservationTable`.
 - Reduced memory usage in `CBS` and `GCBS`.
 
 **0.1.6** (2026-12-26)

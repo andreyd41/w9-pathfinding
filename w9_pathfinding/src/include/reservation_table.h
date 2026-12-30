@@ -28,6 +28,9 @@ class ReservationTable {
         void add_semi_static_constraint(int time, int node_id);
         bool is_reserved(int time, int node_id) const;
         bool is_reserved_edge(int time, int n1, int n2) const;
+        bool has_permanent_constraint(int node_id) const {
+            return semi_static_constraints_.count(node_id);
+        }
         const std::unordered_set<int>& get_reserved_edges(int time, int node_id) const;
         const std::unordered_map<int, int>& get_semi_static_constraints() const {
             return semi_static_constraints_;

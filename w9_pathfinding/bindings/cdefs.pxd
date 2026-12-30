@@ -48,6 +48,7 @@ cdef extern from "reservation_table.h":
         void add_vertex_constraint(int, int)
         void add_edge_constraint(int, int, int)
         void add_semi_static_constraint(int, int)
+        bool has_permanent_constraint(int)
         int last_time_reserved(int)
 
 
