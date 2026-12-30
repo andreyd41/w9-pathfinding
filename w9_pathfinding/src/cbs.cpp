@@ -1,4 +1,5 @@
 #include <chrono>
+#include <utility>
 
 #include "include/cbs.h"
 #include "unordered_map"
@@ -278,7 +279,7 @@ bool CBS::low_level(
     if (path.empty())
         return false;
 
-    node.solutions[agent_id] = std::make_shared<const Path>(path);
+    node.solutions[agent_id] = std::make_shared<const Path>(std::move(path));
     return true;
 }
 
@@ -296,7 +297,7 @@ bool CBS::low_level_with_disjoint_splitting(
         Path path = find_new_path(node, tree, agent_id, agents[agent_id], rt, max_length);
         if (path.empty())
             return false;
-        node.solutions[agent_id] = std::make_shared<const Path>(path);
+        node.solutions[agent_id] = std::make_shared<const Path>(std::move(path));
     }
     else {
         // a positive constraint, we run the low-level search for every agent
@@ -305,7 +306,7 @@ bool CBS::low_level_with_disjoint_splitting(
             Path path = find_new_path(node, tree, other_agent, agents[other_agent], rt, max_length);
             if (path.empty())
                 return false;
-            node.solutions[other_agent] = std::make_shared<const Path>(path);
+            node.solutions[other_agent] = std::make_shared<const Path>(std::move(path));
         }
     }
 
@@ -537,13 +538,13 @@ vector<Path> CBS::mapf_(
             if (path.empty())
                 return {};
 
-            root.solutions.push_back(std::make_shared<const Path>(path));
+            root.solutions.push_back(std::make_shared<const Path>(std::move(path)));
         }
 
         root.cost = high_level_heuristics(root);
-        tree.push_back(root);
+        tree.push_back(std::move(root));
         num_generated_nodes++;
-        openset.push({root.cost, tree.size() - 1});
+        openset.push({tree.back().cost, tree.size() - 1});
     }
 
     while (!openset.empty()) {
@@ -579,9 +580,9 @@ vector<Path> CBS::mapf_(
 
             if (resolved) {
                 new_node.cost = high_level_heuristics(new_node);
-                tree.push_back(new_node);
+                tree.push_back(std::move(new_node));
                 num_generated_nodes++;
-                openset.push({new_node.cost, tree.size() - 1});
+                openset.push({tree.back().cost, tree.size() - 1});
             }
         }
 
