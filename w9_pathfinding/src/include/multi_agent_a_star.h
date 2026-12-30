@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <utility>
 #include "mapf.h"
 #include "resumable_search.h"
 #include "space_time_a_star.h"
@@ -41,12 +42,12 @@ namespace maas {
         double distance;
         vector<int> positions;
         
-        Node(int id, int parent, int time, double distance, vector<int>& positions) :
+        Node(int id, int parent, int time, double distance, vector<int>&& positions) :
             id(id),
             parent(parent),
             time(time),
             distance(distance),
-            positions(positions) {};
+            positions(std::move(positions)) {};
     };
 
     typedef vector<Node> Tree;
@@ -68,16 +69,16 @@ namespace maas {
 
             void print_node(const Node& node) const;
 
-            bool is_goal(vector<int>& positions);
+            bool is_goal(const vector<int>& positions);
 
             // returns a list of free adjacent tiles for each position and the cost of moving to that tile
-            vector<vector<pair<int, double>>> get_neighbors(Node& node);
+            vector<vector<pair<int, double>>> get_neighbors(const Node& node);
 
             // returns a path that ends with node_id
             vector<Path> reconstruct_paths(int node_id);
 
             // creates a new node and adds it to the tree
-            Node create_node(int parent, int time, double distance, vector<int> &positions);
+            int create_node(int parent, int time, double distance, vector<int>&& positions);
 
             // returns the amount of time that an agent has been at its goal position
             int get_waiting_time(int node_id, int agent_id);
@@ -96,8 +97,8 @@ namespace maas {
             vector<Path> find_paths(int max_length, double max_time);
 
         private:
-            vector<pair<int, double>> get_neighbors(Node& node);
-            std::unordered_set<int> get_occupied_nodes(Node& node);
+            vector<pair<int, double>> get_neighbors(const Node& node);
+            std::unordered_set<int> get_occupied_nodes(const Node& node);
     };
 
 }

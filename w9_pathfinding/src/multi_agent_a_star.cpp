@@ -86,26 +86,28 @@ vector<Path> maas::AStarSolver::find_paths(int max_length, double max_time) {
         for (Agent& agent : agents_)
             start.push_back(agent.start);
 
-        Node root = create_node(-1, 0, 0, start);
-
         double h = heuristic(start);
         if (h == -1)
             return {};
-        openset.push({h, root.id});
+
         if (!dynamic_obstacles)
-            node_to_distance[to_hash(root.positions, -1)] = 0;
+            node_to_distance[to_hash(start, -1)] = 0;
+        int root_id = create_node(-1, 0, 0, std::move(start));
+        openset.push({h, root_id});
     }
 
     while (!openset.empty()) {
         auto [f, node_id] = openset.top();
         openset.pop();
- 
-        Node node = tree_[node_id];
 
-        if (node.time >= min_search_depth && is_goal(node.positions))
+        const Node& node = tree_[node_id];
+        const int time = node.time;
+        const double distance = node.distance;
+
+        if (time >= min_search_depth && is_goal(node.positions))
             return reconstruct_paths(node_id);
 
-        if (node.time >= max_length)
+        if (time >= max_length)
             continue;
 
         vector<vector<pair<int, double>>> neighbors = get_neighbors(node);
@@ -129,23 +131,25 @@ vector<Path> maas::AStarSolver::find_paths(int max_length, double max_time) {
                 new_positions[i] = combination[i].first;
             }
 
-            if (has_collision(node.positions, new_positions, edge_collision))
+            // A previous iteration may have reallocated tree_ in create_node().
+            if (has_collision(tree_[node_id].positions, new_positions, edge_collision))
                 continue;
 
             vector<int> key = to_hash(new_positions, node_id);
             if (dynamic_obstacles)
-                key.push_back(node.time);
+                key.push_back(time);
 
-            if (node_to_distance.count(key) && node.distance + cost >= node_to_distance[key])
+            double new_distance = distance + cost;
+            if (node_to_distance.count(key) && new_distance >= node_to_distance[key])
                 continue;
 
             double h = heuristic(new_positions);
             if (h < 0)
                 continue;
 
-            Node new_node = create_node(node_id, node.time + 1, node.distance + cost, new_positions);
-            openset.push({new_node.distance + h, new_node.id});
-            node_to_distance[key] = new_node.distance;
+            int new_id = create_node(node_id, time + 1, new_distance, std::move(new_positions));
+            openset.push({new_distance + h, new_id});
+            node_to_distance[key] = new_distance;
         }
     }
 
@@ -158,7 +162,7 @@ void maas::AStarSolver::print_node(const Node& node) const {
     env_->print_path(node.positions);
 }
 
-bool maas::AStarSolver::is_goal(vector<int>& positions) {
+bool maas::AStarSolver::is_goal(const vector<int>& positions) {
     for (int i = 0; i < num_agents_; i++) {
         if (positions[i] != agents_[i].goal)
             return false;
@@ -166,7 +170,7 @@ bool maas::AStarSolver::is_goal(vector<int>& positions) {
     return true;
 }
 
-vector<vector<pair<int, double>>> maas::AStarSolver::get_neighbors(Node& node) {
+vector<vector<pair<int, double>>> maas::AStarSolver::get_neighbors(const Node& node) {
     vector<vector<pair<int, double>>> neighbors(num_agents_);
 
     int time = node.time;
@@ -250,10 +254,10 @@ vector<Path> maas::AStarSolver::reconstruct_paths(int node_id) {
     return paths;
 }
 
-maas::Node maas::AStarSolver::create_node(int parent, int time, double distance, vector<int> &positions) {
+int maas::AStarSolver::create_node(int parent, int time, double distance, vector<int>&& positions) {
     int node_id = tree_.size();
-    tree_.emplace_back(node_id, parent, time, distance, positions);
-    return tree_.back();
+    tree_.emplace_back(node_id, parent, time, distance, std::move(positions));
+    return node_id;
 }
 
 int maas::AStarSolver::get_waiting_time(int node_id, int agent_id) {
@@ -312,25 +316,26 @@ vector<Path> maas::AStarODSolver::find_paths(int max_length, double max_time) {
         for (Agent& agent : agents_)
             start.push_back(agent.start);
 
-        Node root = create_node(-1, 0, 0, start);
-
         double h = heuristic(start);
         if (h == -1)
             return {};
 
-        openset.push({h, root.id});
         if (!dynamic_obstacles)
-            node_to_distance[to_hash(root.positions, -1)] = 0;
+            node_to_distance[to_hash(start, -1)] = 0;
+        int root_id = create_node(-1, 0, 0, std::move(start));
+        openset.push({h, root_id});
     }
 
     while (!openset.empty()) {
         auto [f, node_id] = openset.top();
         openset.pop();
 
-        Node node = tree_[node_id];
+        const Node& node = tree_[node_id];
+        const int time = node.time;
+        const double distance = node.distance;
 
-        int agent_id = node.time % num_agents_;
-        int standard_time = node.time / num_agents_;
+        int agent_id = time % num_agents_;
+        int standard_time = time / num_agents_;
 
         if (standard_time >= min_search_depth && is_goal(node.positions))
             return reconstruct_paths(node_id);
@@ -350,15 +355,16 @@ vector<Path> maas::AStarODSolver::find_paths(int max_length, double max_time) {
             if (occupied_nodes.count(n))
                 continue;
 
-            vector<int> new_positions = node.positions;
+            // A previous iteration may have reallocated tree_ in create_node().
+            vector<int> new_positions = tree_[node_id].positions;
             new_positions[agent_id] = n;
 
-            double new_distance = node.distance + cost;
+            double new_distance = distance + cost;
 
             if (agent_id == num_agents_ - 1) {
                 vector<int> key = to_hash(new_positions, node_id);
                 if (dynamic_obstacles)
-                    key.push_back(node.time);
+                    key.push_back(time);
 
                 if (node_to_distance.count(key) && new_distance >= node_to_distance[key])
                     continue;
@@ -370,8 +376,8 @@ vector<Path> maas::AStarODSolver::find_paths(int max_length, double max_time) {
             if (h < 0)
                 continue;
 
-            Node new_node = create_node(parent, node.time + 1, new_distance, new_positions);
-            openset.push({new_distance + h, new_node.id});
+            int new_id = create_node(parent, time + 1, new_distance, std::move(new_positions));
+            openset.push({new_distance + h, new_id});
         }
     }
 
@@ -382,7 +388,7 @@ maas::AStarODSolver::AStarODSolver(Env* env, vector<int>& starts, vector<int>& g
     AStarSolver(env, starts, goals, rt) {
 };
 
-vector<pair<int, double>> maas::AStarODSolver::get_neighbors(Node& node) {
+vector<pair<int, double>> maas::AStarODSolver::get_neighbors(const Node& node) {
     vector<pair<int, double>> neighbors;
 
     int agent_id = node.time % num_agents_;
@@ -440,7 +446,7 @@ vector<pair<int, double>> maas::AStarODSolver::get_neighbors(Node& node) {
     return neighbors;
 }
 
-std::unordered_set<int> maas::AStarODSolver::get_occupied_nodes(Node& node) {
+std::unordered_set<int> maas::AStarODSolver::get_occupied_nodes(const Node& node) {
     int agent_id = node.time % num_agents_;
 
     std::unordered_set<int> occupied_nodes;
