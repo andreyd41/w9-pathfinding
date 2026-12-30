@@ -10,6 +10,7 @@ Release history
   could ignore a permanent reservation for the goal node in the
   `ReservationTable`.
 - Reduced memory usage in `CBS` and `GCBS`.
+- Migrated the pathfinding core from C++17 to C++20.
 
 **0.1.6** (2026-12-26)
 

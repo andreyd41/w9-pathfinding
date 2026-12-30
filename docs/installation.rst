@@ -16,7 +16,7 @@ Use pip to install the latest release from
 Source
 ------
 
-Installing from source requires a **C++17 compiler**.
+Installing from source requires a compiler that supports **C++20**.
 
 **Linux (Debian or Ubuntu)**
 

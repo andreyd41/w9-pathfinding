@@ -5,9 +5,9 @@ from setuptools import setup, find_packages, Extension
 from Cython.Build import cythonize
 
 if sys.platform == "win32":
-    extra_compile_args = ["/std:c++17"]
+    extra_compile_args = ["/std:c++20"]
 else:
-    extra_compile_args = ["-std=c++17"]
+    extra_compile_args = ["-std=c++20"]
 
 
 def sources(*files):
