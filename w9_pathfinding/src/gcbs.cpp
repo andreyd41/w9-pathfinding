@@ -34,7 +34,7 @@ double GCBS::high_level_heuristics(CTNode &ct_node) {
     size_t conflicting_pairs = 0;
     for (size_t agent = 0; agent < paths.size(); ++agent) {
         for (size_t other = 0; other < agent; ++other)
-            conflicting_pairs += paths_conflict(paths[agent], paths[other], edge_collision);
+            conflicting_pairs += paths_conflict(*paths[agent], *paths[other], edge_collision);
     }
 
     return conflicting_pairs;
