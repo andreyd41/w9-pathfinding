@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <utility>
 #include "mapf.h"
 #include "space_time_a_star.h"
 #include "resumable_search.h"
@@ -81,8 +82,15 @@ class CBS : public AbsMAPF {
                 agent_id(agent_id), conflict(conflict), is_positive(is_positive) {}
         };
 
-        // Child nodes share unchanged paths and replace only the paths they replan.
-        using SharedPaths = vector<std::shared_ptr<const Path>>;
+        struct AgentPath {
+            Path path;
+            double cost;
+
+            AgentPath(Path&& path, double cost) : path(std::move(path)), cost(cost) {}
+        };
+
+        using SharedPath = std::shared_ptr<const AgentPath>;
+        using SharedPaths = vector<SharedPath>;
 
         struct CTNode {
             // Constraint Tree Node
@@ -99,6 +107,7 @@ class CBS : public AbsMAPF {
         typedef priority_queue<key, vector<key>, std::greater<key>> Queue;
         typedef vector<CTNode> ConstraintTree;
 
+        virtual SharedPath make_solution(Path&& path);
         virtual double high_level_heuristics(CTNode &ct_node);
 
     private:

@@ -15,5 +15,6 @@ class GCBS : public CBS {
         using CBS::CBS;
 
     protected:
+        SharedPath make_solution(Path&& path) override;
         double high_level_heuristics(CTNode &ct_node) override;
 };
