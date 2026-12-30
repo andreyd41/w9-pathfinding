@@ -127,7 +127,7 @@ std::string HexGrid::node_to_string(int v) const {
     return get_coordinates(v).to_string();
 }
 
-double HexGrid::calculate_cost(Path& path) {
+double HexGrid::calculate_cost(const Path& path) {
     if (path.size() <= 1)
         return 0;
 

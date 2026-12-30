@@ -1,6 +1,7 @@
 #pragma once
 
 #include <memory>
+#include <utility>
 #include "mapf.h"
 #include "space_time_a_star.h"
 #include "resumable_search.h"
@@ -81,10 +82,20 @@ class CBS : public AbsMAPF {
                 agent_id(agent_id), conflict(conflict), is_positive(is_positive) {}
         };
 
+        struct AgentPath {
+            Path path;
+            double cost;
+
+            AgentPath(Path&& path, double cost) : path(std::move(path)), cost(cost) {}
+        };
+
+        using SharedPath = std::shared_ptr<const AgentPath>;
+        using SharedPaths = vector<SharedPath>;
+
         struct CTNode {
             // Constraint Tree Node
             int parent;
-            vector<Path> solutions;
+            SharedPaths solutions;
             Constraint constraint;
             double cost;
 
@@ -96,14 +107,15 @@ class CBS : public AbsMAPF {
         typedef priority_queue<key, vector<key>, std::greater<key>> Queue;
         typedef vector<CTNode> ConstraintTree;
 
+        virtual SharedPath make_solution(Path&& path);
         virtual double high_level_heuristics(CTNode &ct_node);
 
     private:
         SpaceTimeAStar st_a_star_;
         std::mt19937 rng_;
 
-        vector<Constraint> find_conflict(vector<Path> &paths, bool find_random, bool disjoint_splitting);
-        vector<Constraint> split_conflict(vector<Path> &paths, vector<int>& agent_ids, Conflict& conflict, bool disjoint_splitting);
+        vector<Constraint> find_conflict(const SharedPaths& paths, bool find_random, bool disjoint_splitting);
+        vector<Constraint> split_conflict(const SharedPaths& paths, vector<int>& agent_ids, Conflict& conflict, bool disjoint_splitting);
         void add_constraint(ReservationTable& rt, Conflict& c, bool reverse = false);
         vector<int> populate_reservation_table(ReservationTable& rt, CTNode& node, ConstraintTree& tree, int agent_id);
         bool low_level(CTNode &ct_node, ConstraintTree &tree, Agent &agent, ReservationTable& rt, int max_length);
@@ -112,7 +124,7 @@ class CBS : public AbsMAPF {
         void print_node(CTNode &ct_node);
         void print_constraint(Constraint &constraint);
         int random_int(int max_value);
-        bool is_point_at_time(Path& path, int point, int time);
+        bool is_point_at_time(const Path& path, int point, int time);
         vector<Path> mapf_(
             vector<Agent> &agents,
             int max_length,

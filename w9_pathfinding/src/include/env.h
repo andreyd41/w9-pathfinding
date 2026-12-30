@@ -52,7 +52,7 @@ class Env {
         virtual double estimate_distance(int v1, int v2) const = 0;
 
         // Computes the total cost of a path
-        virtual double calculate_cost(Path& path);
+        virtual double calculate_cost(const Path& path);
 
         // Checks whether all consecutive node pairs in the path are connected by an edge.
         bool is_valid_path(Path& path);

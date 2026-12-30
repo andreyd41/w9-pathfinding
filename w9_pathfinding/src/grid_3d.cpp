@@ -127,7 +127,7 @@ std::string Grid3D::node_to_string(int v) const {
     return get_coordinates(v).to_string();
 }
 
-double Grid3D::calculate_cost(Path& path) {
+double Grid3D::calculate_cost(const Path& path) {
     if (path.size() <= 1)
         return 0;
 

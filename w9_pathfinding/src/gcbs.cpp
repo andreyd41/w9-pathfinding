@@ -26,6 +26,11 @@ bool paths_conflict(const Path& first, const Path& second, bool edge_collision) 
 
 }
 
+GCBS::SharedPath GCBS::make_solution(Path&& path) {
+    // GCBS ranks nodes by conflict count, so it never needs the path cost.
+    return std::make_shared<const AgentPath>(std::move(path), 0.0);
+}
+
 double GCBS::high_level_heuristics(CTNode &ct_node) {
     const auto& paths = ct_node.solutions;
     const bool edge_collision = env->edge_collision();
@@ -34,7 +39,7 @@ double GCBS::high_level_heuristics(CTNode &ct_node) {
     size_t conflicting_pairs = 0;
     for (size_t agent = 0; agent < paths.size(); ++agent) {
         for (size_t other = 0; other < agent; ++other)
-            conflicting_pairs += paths_conflict(paths[agent], paths[other], edge_collision);
+            conflicting_pairs += paths_conflict(paths[agent]->path, paths[other]->path, edge_collision);
     }
 
     return conflicting_pairs;

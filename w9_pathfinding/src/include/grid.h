@@ -72,7 +72,7 @@ class Grid : public GridEnv {
         Point get_coordinates(int node) const;
         double estimate_distance(int v1, int v2) const;
         std::string node_to_string(int v) const;
-        double calculate_cost(Path& path);
+        double calculate_cost(const Path& path);
 
     private:
         bool passable_left_right_border = false, passable_up_down_border = false;

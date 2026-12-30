@@ -1,4 +1,5 @@
 #include <chrono>
+#include <utility>
 
 #include "include/cbs.h"
 #include "unordered_map"
@@ -30,9 +31,9 @@ vector<Path> CBS::mapf(vector<int> starts, vector<int> goals) {
 void CBS::print_node(CTNode &node) {
     cout << "Node: parent=" << node.parent;
     cout << ", cost=" << node.cost << ", solutions:" << endl;
-    for (auto & path : node.solutions) {
+    for (const auto& solution : node.solutions) {
         cout << " - ";
-        env->print_path(path);
+        env->print_path(solution->path);
     }
 }
 
@@ -56,13 +57,13 @@ int CBS::random_int(int max_value) {
     return distribution(rng_);
 }
 
-bool CBS::is_point_at_time(Path& path, int point, int time) {
+bool CBS::is_point_at_time(const Path& path, int point, int time) {
     if ((int)path.size() > time)
         return path[time] == point;
     return path.back() == point;
 }
 
-vector<CBS::Constraint> CBS::find_conflict(vector<Path> &paths, bool find_random, bool disjoint_splitting) {
+vector<CBS::Constraint> CBS::find_conflict(const SharedPaths& paths, bool find_random, bool disjoint_splitting) {
     int num_agents = paths.size();
     size_t time = 0;
     std::unordered_map<int, vector<int>> node_to_agents;
@@ -74,14 +75,15 @@ vector<CBS::Constraint> CBS::find_conflict(vector<Path> &paths, bool find_random
     while (true) {
         if (edge_collision && time > 0) {
             for (int agent_id = 0; agent_id < num_agents; agent_id++) {
-                if (time >= paths[agent_id].size())
+                const Path& path = paths[agent_id]->path;
+                if (time >= path.size())
                     continue;
 
-                int p2 = paths[agent_id][time];
+                int p2 = path[time];
                 if (!node_to_agents.count(p2))
                     continue;
 
-                int p1 = paths[agent_id][time - 1];
+                int p1 = path[time - 1];
                 if (p1 == p2)
                     continue;
 
@@ -89,10 +91,11 @@ vector<CBS::Constraint> CBS::find_conflict(vector<Path> &paths, bool find_random
                     if (other_agent_id == agent_id)
                         continue;
 
-                    if (time >= paths[other_agent_id].size())
+                    const Path& other_path = paths[other_agent_id]->path;
+                    if (time >= other_path.size())
                         continue;
 
-                    if (p1 == paths[other_agent_id][time]) {
+                    if (p1 == other_path[time]) {
                         // edge conflict
                         Conflict conflict(time - 1, p1, p2);
                         vector<int> agent_ids = {agent_id, other_agent_id};
@@ -110,12 +113,13 @@ vector<CBS::Constraint> CBS::find_conflict(vector<Path> &paths, bool find_random
 
         end = true;
         for (int agent_id = 0; agent_id < num_agents; agent_id++) {
-            if (time < paths[agent_id].size()) {
-                node_to_agents[paths[agent_id][time]].push_back(agent_id);
+            const Path& path = paths[agent_id]->path;
+            if (time < path.size()) {
+                node_to_agents[path[time]].push_back(agent_id);
                 end = false;
             }
             else {
-                node_to_agents[paths[agent_id].back()].push_back(agent_id);
+                node_to_agents[path.back()].push_back(agent_id);
             }
         }
 
@@ -146,7 +150,7 @@ vector<CBS::Constraint> CBS::find_conflict(vector<Path> &paths, bool find_random
 }
 
 vector<CBS::Constraint> CBS::split_conflict(
-    vector<Path> &paths,
+    const SharedPaths& paths,
     vector<int> &agent_ids,
     Conflict& conflict,
     bool disjoint_splitting
@@ -188,8 +192,8 @@ vector<CBS::Constraint> CBS::split_conflict(
                     continue;
 
                 if (
-                    is_point_at_time(paths[a], conflict.node1, conflict.time)
-                    || is_point_at_time(paths[a], conflict.node2, conflict.time + 1)
+                    is_point_at_time(paths[a]->path, conflict.node1, conflict.time)
+                    || is_point_at_time(paths[a]->path, conflict.node2, conflict.time + 1)
                 )
                     conflicting_agents.push_back(a);
             }
@@ -275,7 +279,7 @@ bool CBS::low_level(
     if (path.empty())
         return false;
 
-    node.solutions[agent_id] = path;
+    node.solutions[agent_id] = make_solution(std::move(path));
     return true;
 }
 
@@ -293,7 +297,7 @@ bool CBS::low_level_with_disjoint_splitting(
         Path path = find_new_path(node, tree, agent_id, agents[agent_id], rt, max_length);
         if (path.empty())
             return false;
-        node.solutions[agent_id] = path;
+        node.solutions[agent_id] = make_solution(std::move(path));
     }
     else {
         // a positive constraint, we run the low-level search for every agent
@@ -302,7 +306,7 @@ bool CBS::low_level_with_disjoint_splitting(
             Path path = find_new_path(node, tree, other_agent, agents[other_agent], rt, max_length);
             if (path.empty())
                 return false;
-            node.solutions[other_agent] = path;
+            node.solutions[other_agent] = make_solution(std::move(path));
         }
     }
 
@@ -339,7 +343,7 @@ Path CBS::find_new_path(
     if (node.constraint.conflict.is_vertex_conflict())
         assert(conflict_time != left_landmark);
 
-    Path path = node.solutions[agent_id];
+    Path path = node.solutions[agent_id]->path;
 
     if (left_landmark >= (int)path.size()) {
         // If the left_landmark is outside the current path, the conflict is also outside
@@ -498,11 +502,16 @@ vector<Path> CBS::mapf(
     return paths;
 }
 
+CBS::SharedPath CBS::make_solution(Path&& path) {
+    const double cost = env->calculate_cost(path);
+    return std::make_shared<const AgentPath>(std::move(path), cost);
+}
+
 double CBS::high_level_heuristics(CTNode &ct_node) {
     // The total cost of the solution
     double cost = 0;
-    for (Path& path : ct_node.solutions)
-        cost += env->calculate_cost(path);
+    for (const auto& solution : ct_node.solutions)
+        cost += solution->cost;
     return cost;
 }
 
@@ -534,13 +543,13 @@ vector<Path> CBS::mapf_(
             if (path.empty())
                 return {};
 
-            root.solutions.push_back(path);
+            root.solutions.push_back(make_solution(std::move(path)));
         }
 
         root.cost = high_level_heuristics(root);
-        tree.push_back(root);
+        tree.push_back(std::move(root));
         num_generated_nodes++;
-        openset.push({root.cost, tree.size() - 1});
+        openset.push({tree.back().cost, tree.size() - 1});
     }
 
     while (!openset.empty()) {
@@ -552,17 +561,28 @@ vector<Path> CBS::mapf_(
         );
         if (constraints.empty()) {
             num_closed_nodes++;
-            return tree[node_id].solutions;
+            vector<Path> result;
+            result.reserve(agents.size());
+            for (const auto& solution : tree[node_id].solutions)
+                result.push_back(solution->path);
+            return result;
         }
 
         if (duration<double>(high_resolution_clock::now() - begin_time).count() > max_time)
             throw timeout_exception("Timeout");
 
-        for (Constraint& constraint : constraints) {
+        for (size_t i = 0; i < constraints.size(); ++i) {
+            const Constraint& constraint = constraints[i];
             int agent_id = constraint.agent_id;
 
             CTNode new_node(node_id, constraint);
-            new_node.solutions = tree[node_id].solutions;
+
+            // Earlier children need their own copies of the vector of shared pointers.
+            // The last child can take the parent's vector because we never read it again.
+            if (i < constraints.size() - 1)
+                new_node.solutions = tree[node_id].solutions;
+            else
+                new_node.solutions = std::move(tree[node_id].solutions);
 
             bool resolved;
             if (!disjoint_splitting)
@@ -572,13 +592,12 @@ vector<Path> CBS::mapf_(
 
             if (resolved) {
                 new_node.cost = high_level_heuristics(new_node);
-                tree.push_back(new_node);
+                tree.push_back(std::move(new_node));
                 num_generated_nodes++;
-                openset.push({new_node.cost, tree.size() - 1});
+                openset.push({tree.back().cost, tree.size() - 1});
             }
         }
 
-        tree[node_id].solutions.clear();
         num_closed_nodes++;
     }
 
