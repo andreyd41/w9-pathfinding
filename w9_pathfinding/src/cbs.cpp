@@ -566,11 +566,18 @@ vector<Path> CBS::mapf_(
         if (duration<double>(high_resolution_clock::now() - begin_time).count() > max_time)
             throw timeout_exception("Timeout");
 
-        for (Constraint& constraint : constraints) {
+        for (size_t i = 0; i < constraints.size(); ++i) {
+            const Constraint& constraint = constraints[i];
             int agent_id = constraint.agent_id;
 
             CTNode new_node(node_id, constraint);
-            new_node.solutions = tree[node_id].solutions;
+
+            // Earlier children need their own copies of the vector of shared pointers.
+            // The last child can take the parent's vector because we never read it again.
+            if (i < constraints.size() - 1)
+                new_node.solutions = tree[node_id].solutions;
+            else
+                new_node.solutions = std::move(tree[node_id].solutions);
 
             bool resolved;
             if (!disjoint_splitting)
@@ -586,7 +593,6 @@ vector<Path> CBS::mapf_(
             }
         }
 
-        tree[node_id].solutions.clear();
         num_closed_nodes++;
     }
 
