@@ -80,7 +80,7 @@ vector<CBS::Constraint> CBS::find_conflict(const SharedPaths& paths, bool find_r
                     continue;
 
                 int p2 = path[time];
-                if (!node_to_agents.count(p2))
+                if (!node_to_agents.contains(p2))
                     continue;
 
                 int p1 = path[time - 1];

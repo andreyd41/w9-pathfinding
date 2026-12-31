@@ -140,7 +140,7 @@ vector<Path> maas::AStarSolver::find_paths(int max_length, double max_time) {
                 key.push_back(time);
 
             double new_distance = distance + cost;
-            if (node_to_distance.count(key) && new_distance >= node_to_distance[key])
+            if (node_to_distance.contains(key) && new_distance >= node_to_distance[key])
                 continue;
 
             double h = heuristic(new_positions);
@@ -217,7 +217,7 @@ vector<vector<pair<int, double>>> maas::AStarSolver::get_neighbors(const Node& n
         else {
             const auto& reserved_edges = rt_->get_reserved_edges(time, p);
             for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
-                if (!reserved_edges.count(n) && !rt_->is_reserved(time + 1, n)) {
+                if (!reserved_edges.contains(n) && !rt_->is_reserved(time + 1, n)) {
                     double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
                     neighbors[i].push_back({n, w});
                 }
@@ -352,7 +352,7 @@ vector<Path> maas::AStarODSolver::find_paths(int max_length, double max_time) {
         std::unordered_set<int> occupied_nodes = get_occupied_nodes(node);
 
         for (auto &[n, cost] : neighbors) {
-            if (occupied_nodes.count(n))
+            if (occupied_nodes.contains(n))
                 continue;
 
             // A previous iteration may have reallocated tree_ in create_node().
@@ -366,7 +366,7 @@ vector<Path> maas::AStarODSolver::find_paths(int max_length, double max_time) {
                 if (dynamic_obstacles)
                     key.push_back(time);
 
-                if (node_to_distance.count(key) && new_distance >= node_to_distance[key])
+                if (node_to_distance.contains(key) && new_distance >= node_to_distance[key])
                     continue;
 
                 node_to_distance[key] = new_distance;
@@ -436,7 +436,7 @@ vector<pair<int, double>> maas::AStarODSolver::get_neighbors(const Node& node) {
         int time = node.time / num_agents_;
         const auto& reserved_edges = rt_->get_reserved_edges(time, p);
         for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
-            if (!reserved_edges.count(n) && !rt_->is_reserved(time + 1, n)) {
+            if (!reserved_edges.contains(n) && !rt_->is_reserved(time + 1, n)) {
                 double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
                 neighbors.push_back({n, w});
             }
