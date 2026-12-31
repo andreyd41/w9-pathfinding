@@ -14,7 +14,7 @@ class HCAStar : public AbsMAPF {
         Env* env;
         HCAStar(Env* env);
 
-        vector<vector<int>> mapf(vector<int> starts, vector<int> goals);
+        vector<vector<int>> mapf(vector<int> starts, vector<int> goals) override;
         vector<vector<int>> mapf(
             vector<int> starts,
             vector<int> goals,

@@ -9,7 +9,7 @@ class BFS : public AbsPathFinder {
         Env* env;
         BFS(Env *env);
 
-        vector<int> find_path(int start, int end);
+        vector<int> find_path(int start, int end) override;
 
     private:
         vector<int> came_from_;

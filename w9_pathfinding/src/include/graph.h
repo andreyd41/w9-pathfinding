@@ -17,7 +17,7 @@ class Graph : public Env {
         Graph(int num_vertices, bool directed);
         Graph(int num_vertices, bool directed, vector<vector<double>> coordinates);
         bool is_directed_graph() const;
-        size_t size() const;
+        size_t size() const override;
         size_t num_edges() const;
         void add_edge(int start, int end, double cost);
         void add_edges(vector<int> starts, vector<int> ends, vector<double> costs);
@@ -25,17 +25,17 @@ class Graph : public Env {
         std::unique_ptr<Env> clone() const override {
             return std::make_unique<Graph>(*this);
         }
-        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false);
+        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false) override;
         vector<vector<double>> get_edges() const;
         vector<vector<double>> get_coordinates() const;
         void set_coordinates(vector<vector<double>> &coordinates);
-        bool has_heuristic() const;
-        double estimate_distance(int v1, int v2) const;
+        bool has_heuristic() const override;
+        double estimate_distance(int v1, int v2) const override;
         Env* reverse() const;
         Graph* create_reversed_graph() const;
         void reverse_inplace();
         bool adjacent(int v1, int v2) const;
-        void set_edge_collision(bool b);
+        void set_edge_collision(bool b) override;
 
     private:
         int num_vertices_;

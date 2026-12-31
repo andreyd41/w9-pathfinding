@@ -48,8 +48,8 @@ class ResumableBFS : public ResumableSearch {
 
     public:
         ResumableBFS(Env* env, int start, bool reverse=false);
-        double distance(int node_id);
-        Path find_path(int node_id);
+        double distance(int node_id) override;
+        Path find_path(int node_id) override;
 
     private:
         vector<Node> nodes_;
@@ -74,8 +74,8 @@ class ResumableDijkstra : public ResumableSearch {
 
     public:
         ResumableDijkstra(Env* env, int start, bool reverse=false);
-        double distance(int node_id);
-        Path find_path(int node_id);
+        double distance(int node_id) override;
+        Path find_path(int node_id) override;
 
     private:
         vector<Node> nodes_;
@@ -102,8 +102,8 @@ class ResumableAStar : public ResumableSearch {
 
     public:
         ResumableAStar(Env* env, int start, bool reverse=false);
-        double distance(int node_id);
-        Path find_path(int node_id);
+        double distance(int node_id) override;
+        Path find_path(int node_id) override;
 
     private:
         int end_ = -1;

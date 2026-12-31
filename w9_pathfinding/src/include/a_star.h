@@ -26,7 +26,7 @@ class AStar : public AbsPathFinder {
         Env* env;
         AStar(Env* env);
 
-        vector<int> find_path(int start, int end);
+        vector<int> find_path(int start, int end) override;
 
     private:
         vector<Node> nodes_;

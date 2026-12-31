@@ -28,7 +28,7 @@ class BiAStar : public AbsPathFinder {
         Env* env;
         BiAStar(Env* env);
 
-        vector<int> find_path(int start, int end);
+        vector<int> find_path(int start, int end) override;
 
     private:
         int start_node_, end_node_;

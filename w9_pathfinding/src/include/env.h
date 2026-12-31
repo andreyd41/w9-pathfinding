@@ -110,11 +110,11 @@ class Env {
 class GridEnv : public Env {
 
     public:
-        size_t size() const {
+        size_t size() const override {
             return weights_.size();
         }
 
-        bool has_heuristic() const {
+        bool has_heuristic() const override {
             return true;
         }
 

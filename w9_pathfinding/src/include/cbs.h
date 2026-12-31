@@ -23,7 +23,7 @@ class CBS : public AbsMAPF {
         int num_closed_nodes = 0;
 
         void set_seed(int seed);
-        vector<Path> mapf(vector<int> starts, vector<int> goals);
+        vector<Path> mapf(vector<int> starts, vector<int> goals) override;
         vector<Path> mapf(
             vector<int> starts,
             vector<int> goals,
