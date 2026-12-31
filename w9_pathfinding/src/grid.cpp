@@ -76,7 +76,7 @@ const std::array<Grid::Point, 8> Grid::directions_ = {{
     {-1, -1}, {1, -1}, {-1, 1}, {1, 1}
 }};
 
-vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool include_self) {
+vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool include_self) const {
     vector<pair<int, double>> nb;  // neighbors
     nb.reserve(include_self + (diagonal_movement_ == 0 ? 4 : 8));
 

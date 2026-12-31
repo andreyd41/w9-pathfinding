@@ -25,7 +25,7 @@ class Graph : public Env {
         std::unique_ptr<Env> clone() const override {
             return std::make_unique<Graph>(*this);
         }
-        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false) override;
+        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false) const override;
         vector<vector<double>> get_edges() const;
         vector<vector<double>> get_coordinates() const;
         void set_coordinates(vector<vector<double>> &coordinates);
@@ -34,14 +34,15 @@ class Graph : public Env {
         Env* reverse() const;
         Graph* create_reversed_graph() const;
         void reverse_inplace();
-        bool adjacent(int v1, int v2) const;
+        bool adjacent(int v1, int v2) const override;
         void set_edge_collision(bool b) override;
 
     private:
         int num_vertices_;
         const bool directed_;
-        vector<vector<Edge>> edges_, reversed_edges_;
+        vector<vector<Edge>> edges_;
+        mutable vector<vector<Edge>> reversed_edges_;  // Built on demand
         vector<vector<double>> coordinates_;
 
-        void update_reversed_edges();
+        void update_reversed_edges() const;
 };

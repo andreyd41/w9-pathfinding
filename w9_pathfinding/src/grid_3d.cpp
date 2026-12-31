@@ -63,7 +63,7 @@ const std::array<Grid3D::Point, 6> Grid3D::directions_ = {{
     {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {1, 0, 0}
 }};
 
-vector<pair<int, double>> Grid3D::get_neighbors(int node, bool reversed, bool include_self) {
+vector<pair<int, double>> Grid3D::get_neighbors(int node, bool reversed, bool include_self) const {
     vector<pair<int, double>> nb;
 
     double node_weight = weights_.at(node);

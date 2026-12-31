@@ -64,7 +64,7 @@ int HexGrid::get_direction_offset(const HexGrid::Point &p) const {
         return (p.x % 2 == layout - 2) ? 18 : 12;
 }
 
-vector<pair<int, double>> HexGrid::get_neighbors(int node, bool reversed, bool include_self) {
+vector<pair<int, double>> HexGrid::get_neighbors(int node, bool reversed, bool include_self) const {
     vector<pair<int, double>> nb;
     
     double node_weight = weights_.at(node);

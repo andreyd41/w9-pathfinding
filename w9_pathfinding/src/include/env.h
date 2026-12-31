@@ -41,7 +41,7 @@ class Env {
         // Each neighbor is represented as a pair (neighbor_id, edge_cost).
         virtual vector<pair<int, double>> get_neighbors(
             int node, bool reversed=false, bool include_self=false
-        ) = 0;
+        ) const = 0;
 
         // Indicates whether the implementation provides a heuristic function (estimate_distance).
         virtual bool has_heuristic() const = 0;
@@ -58,7 +58,7 @@ class Env {
         bool is_valid_path(Path& path);
 
         // returns true if there is a path of length 1 from vertex v1 to vertex v2
-        virtual bool adjacent(int v1, int v2);
+        virtual bool adjacent(int v1, int v2) const;
 
         virtual std::string node_to_string(int v) const;
         void print_path(const Path& path) const;

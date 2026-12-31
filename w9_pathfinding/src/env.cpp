@@ -54,7 +54,7 @@ bool Env::is_valid_path(Path& path) {
     return true;
 }
 
-bool Env::adjacent(int v1, int v2) {
+bool Env::adjacent(int v1, int v2) const {
     for (auto &[node_id, cost] : get_neighbors(v1, false, true)) {
         if (node_id == v2) {
             return true;
