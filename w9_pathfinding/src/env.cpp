@@ -32,7 +32,7 @@ double Env::calculate_cost(const Path& path) {
     return total_cost;
 }
 
-bool Env::is_valid_path(Path& path) {
+bool Env::is_valid_path(const Path& path) const {
     if (path.size() == 0)
         return true;
 

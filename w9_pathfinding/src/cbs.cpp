@@ -210,7 +210,7 @@ vector<CBS::Constraint> CBS::split_conflict(
     return constraints;
 }
 
-void CBS::add_constraint(ReservationTable& rt, Conflict& c, bool reverse) {
+void CBS::add_constraint(ReservationTable& rt, const Conflict& c, bool reverse) {
     if (!reverse) {
         if (c.is_edge_conflict())
             rt.add_edge_constraint(c.time, c.node1, c.node2);

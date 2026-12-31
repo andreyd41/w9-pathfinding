@@ -55,7 +55,7 @@ class Env {
         virtual double calculate_cost(const Path& path);
 
         // Checks whether all consecutive node pairs in the path are connected by an edge.
-        bool is_valid_path(Path& path);
+        bool is_valid_path(const Path& path) const;
 
         // returns true if there is a path of length 1 from vertex v1 to vertex v2
         virtual bool adjacent(int v1, int v2) const;
