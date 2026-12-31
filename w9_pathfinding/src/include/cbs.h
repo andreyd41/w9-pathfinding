@@ -63,9 +63,7 @@ class CBS : public AbsMAPF {
                 return node2 < 0;
             };
 
-            bool operator == (const Conflict& c) const {
-                return time == c.time && node1 == c.node1 && node2 == c.node2;
-            }
+            bool operator == (const Conflict&) const = default;
         };
 
         struct Constraint {

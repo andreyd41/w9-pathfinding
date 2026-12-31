@@ -17,9 +17,7 @@ class Grid3D : public GridEnv {
             friend Point operator + (const Point& a, const Point& b) {
                 return {a.x + b.x, a.y + b.y, a.z + b.z};
             }
-            bool operator == (const Point& p) const {
-                return x == p.x && y == p.y && z == p.z;
-            }
+            bool operator == (const Point&) const = default;
             std::string to_string() const {
                 return "(" + std::to_string(x) + ", " + std::to_string(y) + ", " + std::to_string(z) + ")";
             }
