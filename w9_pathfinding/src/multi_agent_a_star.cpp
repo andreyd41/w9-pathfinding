@@ -51,7 +51,7 @@ maas::AStarSolver::AStarSolver(Env* env, vector<int>& starts, vector<int>& goals
         auto rrs = st_a_star.reverse_resumable_search(goal);
 
         double goal_pause_cost = -1;
-        for (auto [node_id, cost] : env->get_neighbors(goal, false, true)) {
+        for (const auto& [node_id, cost] : env->neighbors(goal, neighbor_buffer_, false, true)) {
             if (node_id == goal) {
                 if (goal_pause_cost == -1 || cost < goal_pause_cost)
                     goal_pause_cost = cost;
@@ -208,15 +208,16 @@ vector<vector<pair<int, double>>> maas::AStarSolver::get_neighbors(const Node& n
             }
         }
 
+        const auto moves = env_->neighbors(p, neighbor_buffer_, false, true);
         if (!rt_) {
-            for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
+            for (const auto& [n, cost] : moves) {
                 double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
                 neighbors[i].push_back({n, w});
             }
         }
         else {
             const auto& reserved_edges = rt_->get_reserved_edges(time, p);
-            for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
+            for (const auto& [n, cost] : moves) {
                 if (!reserved_edges.contains(n) && !rt_->is_reserved(time + 1, n)) {
                     double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
                     neighbors[i].push_back({n, w});
@@ -426,8 +427,9 @@ vector<pair<int, double>> maas::AStarODSolver::get_neighbors(const Node& node) {
         }
     }
 
+    const auto moves = env_->neighbors(p, neighbor_buffer_, false, true);
     if (!rt_) {
-        for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
+        for (const auto& [n, cost] : moves) {
             double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
             neighbors.push_back({n, w});
         }
@@ -435,7 +437,7 @@ vector<pair<int, double>> maas::AStarODSolver::get_neighbors(const Node& node) {
     else {
         int time = node.time / num_agents_;
         const auto& reserved_edges = rt_->get_reserved_edges(time, p);
-        for (auto &[n, cost] : env_->get_neighbors(p, false, true)) {
+        for (const auto& [n, cost] : moves) {
             if (!reserved_edges.contains(n) && !rt_->is_reserved(time + 1, n)) {
                 double w = n == p ? cost * mlt_pause_cost : cost + add_moving_cost;
                 neighbors.push_back({n, w});

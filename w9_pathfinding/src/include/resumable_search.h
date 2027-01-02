@@ -31,6 +31,7 @@ class ResumableSearch {
     protected:
         int start_;
         bool reverse_;
+        NeighborBuffer neighbor_buffer_;
 
     private:
         std::uint64_t env_revision_ = 0;

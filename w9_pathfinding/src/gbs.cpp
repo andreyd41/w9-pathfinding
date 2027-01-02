@@ -29,12 +29,13 @@ vector<int> GBS::find_path(int start, int end) {
     Queue openset;
     openset.push({0, start});
 
+    NeighborBuffer buffer;
     while (!openset.empty()) {
         key top = openset.top();
         openset.pop();
 
         int node_id = top.second;
-        for (auto& [n, cost] : env->get_neighbors(node_id)) {
+        for (const auto& [n, cost] : env->neighbors(node_id, buffer)) {
             if (came_from_[n] < 0) {
                 came_from_[n] = node_id;
                 if (n == end)

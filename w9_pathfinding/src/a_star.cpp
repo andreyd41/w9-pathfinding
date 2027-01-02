@@ -31,6 +31,7 @@ vector<int> AStar::find_path(int start, int end) {
     nodes_[start].distance = 0;
     workset_.push_back(&nodes_[start]);
     
+    NeighborBuffer buffer;
     while (!openset.empty()) {
         key top = openset.top();
         openset.pop();
@@ -46,7 +47,7 @@ vector<int> AStar::find_path(int start, int end) {
         }
 
         double distance = nodes_[x].distance;
-        for (auto& [n, cost] : env->get_neighbors(x)) {
+        for (const auto& [n, cost] : env->neighbors(x, buffer)) {
             Node &node = nodes_[n];
             double new_distance = distance + cost;
             if (node.distance < 0) {

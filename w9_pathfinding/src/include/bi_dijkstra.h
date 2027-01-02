@@ -31,6 +31,7 @@ class BiDijkstra : public AbsPathFinder {
         double epsilon = 0.000001;
         vector<Node> forward_nodes_, backward_nodes_;
         vector<int> workset_;
+        NeighborBuffer neighbor_buffer_;
         vector<bool> closedset_;
         vector<int> reconstruct_path(int start, int end); 
         void clear();

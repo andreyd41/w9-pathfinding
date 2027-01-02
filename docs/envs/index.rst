@@ -47,23 +47,26 @@ and MAPF algorithms provided by this library.
 
       Returns the total number of nodes in the environment.
 
-    - **get_neighbors**
+    - **neighbors**
 
       .. code-block:: c++
 
-        std::vector<std::pair<int, double>> get_neighbors(
-            int node_id, bool reversed = false, bool include_self = false
-        ) const;
+        std::span<const Neighbor> neighbors(
+            int node, NeighborBuffer& buffer,
+            bool reversed = false, bool include_self = false
+        ) const override;
 
-      Given a node_id, returns a list of neighboring nodes and the cost to reach each of them.
+      Clear ``buffer``, fill it with ``(neighbor_id, edge_cost)`` pairs for ``node``,
+      and return a read-only view of the entire buffer. The view remains valid until
+      the caller reuses or destroys the buffer.
 
-      Parameters:
-
-      * node_id - the ID of the node whose neighbors are requested
-      * reversed - if true, returns neighbors with all edges reversed
-        (used in bidirectional search algorithms like Bi-A*)
-      * include_self - if true, includes a self-loop to the node itself,
-        if it exists (used in MAPF to allow the "pause" action)
+      * ``node`` is the ID of the node whose neighbors are requested.
+      * ``buffer`` is a reusable ``std::vector<Neighbor>`` supplied by the caller.
+        Each ``Neighbor`` is a ``std::pair<int, double>``.
+      * If ``reversed`` is true, traverse edges in the opposite direction, keeping
+        their original costs.
+      * If ``include_self`` is true, include a self-loop if one exists. This allows
+        an agent to wait in place.
 
     - **has_heuristic**
 

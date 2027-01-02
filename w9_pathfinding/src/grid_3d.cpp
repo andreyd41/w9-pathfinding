@@ -63,17 +63,20 @@ const std::array<Grid3D::Point, 6> Grid3D::directions_ = {{
     {0, 0, -1}, {0, 0, 1}, {0, -1, 0}, {0, 1, 0}, {-1, 0, 0}, {1, 0, 0}
 }};
 
-vector<pair<int, double>> Grid3D::get_neighbors(int node, bool reversed, bool include_self) const {
-    vector<pair<int, double>> nb;
-
+std::span<const Neighbor> Grid3D::neighbors(
+    int node, NeighborBuffer& buffer, bool reversed, bool include_self
+) const {
+    buffer.clear();
     double node_weight = weights_.at(node);
     if (node_weight == -1)
-        return nb;
+        return buffer;
+
+    buffer.reserve(6 + include_self);
 
     if (include_self) {
         double weight = get_pause_weight(node);
         if (weight != -1)
-            nb.push_back({node, weight});
+            buffer.emplace_back(node, weight);
     }
 
     Point p0 = get_coordinates(node);
@@ -95,10 +98,10 @@ vector<pair<int, double>> Grid3D::get_neighbors(int node, bool reversed, bool in
         if (reversed)
             weight = node_weight;
         
-        nb.push_back({node_id, weight});
+        buffer.emplace_back(node_id, weight);
     }
 
-    return nb;
+    return buffer;
 }
 
 double Grid3D::estimate_distance(int v1, int v2) const {

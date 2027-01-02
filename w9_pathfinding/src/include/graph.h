@@ -25,7 +25,9 @@ class Graph : public Env {
         std::unique_ptr<Env> clone() const override {
             return std::make_unique<Graph>(*this);
         }
-        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false) const override;
+        std::span<const Neighbor> neighbors(
+            int node, NeighborBuffer& buffer, bool reversed=false, bool include_self=false
+        ) const override;
         vector<vector<double>> get_edges() const;
         vector<vector<double>> get_coordinates() const;
         void set_coordinates(vector<vector<double>> &coordinates);

@@ -38,6 +38,7 @@ class LaCAM : public AbsMAPF {
     private:
         std::mt19937 rng_;
         vector<ResumableBFS> rrs_;
+        NeighborBuffer neighbor_buffer_;
 
         vector<int> pibt(const Node& node, const Constraints& constraints);
         void add_next_constraints(Node& node, const Constraints& constraints);

@@ -132,11 +132,11 @@ void LaCAM::add_next_constraints(Node& node, const Constraints& constraints) {
 
     const int agent = node.agent_order[constraints.size()];
     const int position = node.positions[agent];
-    auto neighbors = env->get_neighbors(position);
-    neighbors.emplace_back(position, 0);  // LaCAM always allows waiting.
-    std::ranges::shuffle(neighbors, rng_);
+    env->neighbors(position, neighbor_buffer_);
+    neighbor_buffer_.emplace_back(position, 0);  // LaCAM always allows waiting.
+    std::ranges::shuffle(neighbor_buffer_, rng_);
 
-    for (const auto& [destination, cost] : neighbors) {
+    for (const auto& [destination, cost] : neighbor_buffer_) {
         Constraints& child = node.constraints.emplace_back(constraints);
         child.emplace(agent, destination);
     }
@@ -189,7 +189,7 @@ vector<int> LaCAM::pibt(const Node& node, const Constraints& constraints) {
             candidates.emplace_back(distance + tie_breaker, destination);
         };
 
-        for (const auto& [destination, cost] : env->get_neighbors(position)) {
+        for (const auto& [destination, cost] : env->neighbors(position, neighbor_buffer_)) {
             if (destination != position)
                 add_candidate(destination);
         }

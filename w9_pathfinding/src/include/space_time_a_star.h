@@ -71,6 +71,7 @@ class SpaceTimeAStar {
     private:
         const std::uint64_t env_size_;
         std::unique_ptr<ResumableSearch> rrs_;
+        NeighborBuffer neighbor_buffer_;
         typedef pair<double, Node*> key;
 
         struct KeyCompare {

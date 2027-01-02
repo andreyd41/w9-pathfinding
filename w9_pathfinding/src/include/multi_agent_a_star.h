@@ -65,6 +65,7 @@ namespace maas {
             const ReservationTable* rt_;
             Tree tree_;
             vector<Agent> agents_;
+            NeighborBuffer neighbor_buffer_;
             int num_agents_;
 
             void print_node(const Node& node) const;
