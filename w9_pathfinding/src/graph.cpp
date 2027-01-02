@@ -90,24 +90,28 @@ vector<vector<double>> Graph::get_coordinates() const {
     return coordinates_;
 }
 
-vector<pair<int, double>> Graph::get_neighbors(int node, bool reversed, bool include_self) const {
-    vector<pair<int, double>> nb;
+std::span<const Neighbor> Graph::neighbors(
+    int node, NeighborBuffer& buffer, bool reversed, bool include_self
+) const {
+    buffer.clear();
 
     auto add_edges = [&] (const vector<Edge> &edges) {
         for (const Edge &e : edges) {
             if (include_self || e.node_id != node)
-                nb.push_back({e.node_id, e.cost});
+                buffer.emplace_back(e.node_id, e.cost);
         }
     };
 
     if (directed_) {
         if (!reversed) {
+            buffer.reserve(edges_[node].size());
             add_edges(edges_[node]);
         }
         else {
             if (reversed_edges_.empty())
                 update_reversed_edges();
 
+            buffer.reserve(reversed_edges_[node].size());
             add_edges(reversed_edges_[node]);
         }
     }
@@ -115,11 +119,12 @@ vector<pair<int, double>> Graph::get_neighbors(int node, bool reversed, bool inc
         if (reversed_edges_.empty())
             update_reversed_edges();
 
+        buffer.reserve(edges_[node].size() + reversed_edges_[node].size());
         add_edges(edges_[node]);
         add_edges(reversed_edges_[node]);
     }
 
-    return nb;
+    return buffer;
 }
 
 bool Graph::has_heuristic() const {

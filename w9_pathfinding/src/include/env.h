@@ -5,6 +5,8 @@
 #include <memory>
 #include <queue>
 #include <array>
+#include <span>
+#include <utility>
 #include <vector>
 #include <string>
 #include <random>
@@ -24,6 +26,9 @@ using std::priority_queue;
 
 typedef vector<int> Path;
 
+using Neighbor = pair<int, double>;  // (node_id, edge_cost)
+using NeighborBuffer = vector<Neighbor>;
+
 
 class Env {
     public:
@@ -37,11 +42,15 @@ class Env {
         // Returns the number of nodes (vertices) in the environment.
         virtual size_t size() const = 0;
 
-        // Returns the neighbors of a given node.
-        // Each neighbor is represented as a pair (neighbor_id, edge_cost).
-        virtual vector<pair<int, double>> get_neighbors(
-            int node, bool reversed=false, bool include_self=false
+        // Returns a view of the node's neighbors (neighbor_id, edge_cost) stored in buffer.
+        virtual std::span<const Neighbor> neighbors(
+            int node, NeighborBuffer& buffer, bool reversed=false, bool include_self=false
         ) const = 0;
+
+        // Returns a vector of the node's neighbors (neighbor_id, edge_cost).
+        virtual vector<Neighbor> get_neighbors(
+            int node, bool reversed=false, bool include_self=false
+        ) const;
 
         // Indicates whether the implementation provides a heuristic function (estimate_distance).
         virtual bool has_heuristic() const = 0;

@@ -64,21 +64,22 @@ int HexGrid::get_direction_offset(const HexGrid::Point &p) const {
         return (p.x % 2 == layout - 2) ? 18 : 12;
 }
 
-vector<pair<int, double>> HexGrid::get_neighbors(int node, bool reversed, bool include_self) const {
-    vector<pair<int, double>> nb;
-    
+std::span<const Neighbor> HexGrid::neighbors(
+    int node, NeighborBuffer& buffer, bool reversed, bool include_self
+) const {
+    buffer.clear();
     double node_weight = weights_.at(node);
     if (node_weight == -1)
-        return nb;
+        return buffer;
+
+    buffer.reserve(6 + include_self);
 
     Point p0 = get_coordinates(node);
-
-    nb.reserve(6 + include_self);
 
     if (include_self) {
         double weight = get_pause_weight(node);
         if (weight != -1)
-            nb.push_back({node, weight});
+            buffer.emplace_back(node, weight);
     }
 
     int offset = get_direction_offset(p0);
@@ -100,10 +101,10 @@ vector<pair<int, double>> HexGrid::get_neighbors(int node, bool reversed, bool i
         if (reversed)
             weight = node_weight;
 
-        nb.push_back({node_id, weight});
+        buffer.emplace_back(node_id, weight);
     }
 
-    return nb;
+    return buffer;
 }
 
 double HexGrid::estimate_distance(int v1, int v2) const {

@@ -76,13 +76,15 @@ const std::array<Grid::Point, 8> Grid::directions_ = {{
     {-1, -1}, {1, -1}, {-1, 1}, {1, 1}
 }};
 
-vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool include_self) const {
-    vector<pair<int, double>> nb;  // neighbors
-    nb.reserve(include_self + (diagonal_movement_ == 0 ? 4 : 8));
-
+std::span<const Neighbor> Grid::neighbors(
+    int node, NeighborBuffer& buffer, bool reversed, bool include_self
+) const {
+    buffer.clear();
     double node_weight = weights_.at(node);
     if (node_weight == -1)
-        return nb;
+        return buffer;
+
+    buffer.reserve((diagonal_movement_ == 0 ? 4 : 8) + include_self);
 
     Point p0 = get_coordinates(node);
 
@@ -106,9 +108,9 @@ vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool incl
             weight = node_weight;
 
         if (direction_id < 4)
-            nb.push_back({node_id, weight});
+            buffer.emplace_back(node_id, weight);
         else
-            nb.push_back({node_id, weight * diagonal_movement_cost_multiplier});
+            buffer.emplace_back(node_id, weight * diagonal_movement_cost_multiplier);
 
         return node_id;
     };
@@ -117,7 +119,7 @@ vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool incl
     if (include_self) {
         double weight = get_pause_weight(node);
         if (weight != -1)
-            nb.push_back({node, weight});
+            buffer.emplace_back(node, weight);
     }
 
     // add cardinal directions
@@ -151,7 +153,7 @@ vector<pair<int, double>> Grid::get_neighbors(int node, bool reversed, bool incl
             break;
     }
 
-    return nb;
+    return buffer;
 }
 
 double Grid::estimate_distance(int v1, int v2) const {

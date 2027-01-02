@@ -1,6 +1,12 @@
 #include "include/env.h"
 
 
+vector<Neighbor> Env::get_neighbors(int node, bool reversed, bool include_self) const {
+    NeighborBuffer buffer;
+    neighbors(node, buffer, reversed, include_self);
+    return buffer;
+}
+
 double Env::calculate_cost(const Path& path) {
     if (path.size() <= 1)
         return 0;
