@@ -11,6 +11,8 @@ Release history
   `ReservationTable`.
 - Reduced memory usage in `CBS` and `GCBS`.
 - Migrated the pathfinding core from C++17 to C++20.
+- Improved pathfinding performance by reducing the number of memory
+  allocations during searches.
 
 **0.1.6** (2026-12-26)
 
