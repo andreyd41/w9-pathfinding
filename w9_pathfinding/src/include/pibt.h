@@ -37,6 +37,7 @@ class PIBT : public AbsMAPF {
         vector<double> priority_;
         vector<Occupancy> occupancy_;
         vector<ResumableBFS> rrs_;
+        NeighborBuffer neighbor_buffer_;
 
         void step();
         bool pibt(int i);

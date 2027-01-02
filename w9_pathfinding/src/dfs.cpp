@@ -29,10 +29,11 @@ vector<int> DFS::find_path(int start, int end) {
     clear();
     
     vector<int> stack = {start};
+    NeighborBuffer buffer;
     while (!stack.empty()) {
         int x = stack.back();
         stack.pop_back();
-        for (auto& [n, cost] : env->get_neighbors(x)) {
+        for (const auto& [n, cost] : env->neighbors(x, buffer)) {
             if (came_from_[n] < 0) {
                 came_from_[n] = x;
                 if (n == end)

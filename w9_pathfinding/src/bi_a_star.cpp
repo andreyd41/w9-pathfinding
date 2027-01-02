@@ -80,7 +80,7 @@ bool BiAStar::step(int side, Queue &queue) {
     nodes_[side][node_id].visited = true;
 
     double d = nodes_[side][node_id].distance;
-    for (auto& [n, cost] : env->get_neighbors(node_id, side)) {
+    for (const auto& [n, cost] : env->neighbors(node_id, neighbor_buffer_, side)) {
         Node &nb = nodes_[side][n];
         if (nb.visited)
             continue;

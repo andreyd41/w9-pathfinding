@@ -112,7 +112,7 @@ bool PIBT::pibt(int i) {
     };
 
     add_candidate(position);  // PIBT always allows waiting.
-    for (const auto& [node_id, cost] : env->get_neighbors(position)) {
+    for (const auto& [node_id, cost] : env->neighbors(position, neighbor_buffer_)) {
         if (node_id != position)
             add_candidate(node_id);
     }

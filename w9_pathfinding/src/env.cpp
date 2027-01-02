@@ -11,6 +11,7 @@ double Env::calculate_cost(const Path& path) {
     if (path.size() <= 1)
         return 0;
 
+    NeighborBuffer buffer;
     double total_cost = 0;
 
     int node_id = path[0];
@@ -19,7 +20,7 @@ double Env::calculate_cost(const Path& path) {
         int next_node_id = path[i];
 
         double step_cost = -1;
-        for (auto &[n, cost] : get_neighbors(node_id, false, true)) {
+        for (const auto& [n, cost] : neighbors(node_id, buffer, false, true)) {
             if (n == next_node_id) {
                 if (step_cost == -1 || cost < step_cost)
                     step_cost = cost;
@@ -61,7 +62,8 @@ bool Env::is_valid_path(const Path& path) const {
 }
 
 bool Env::adjacent(int v1, int v2) const {
-    for (auto &[node_id, cost] : get_neighbors(v1, false, true)) {
+    NeighborBuffer buffer;
+    for (const auto& [node_id, cost] : neighbors(v1, buffer, false, true)) {
         if (node_id == v2) {
             return true;
         }

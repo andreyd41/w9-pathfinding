@@ -34,6 +34,7 @@ class BiAStar : public AbsPathFinder {
         int start_node_, end_node_;
         vector<vector<Node>> nodes_;
         vector<int> workset_;
+        NeighborBuffer neighbor_buffer_;
         vector<int> reconstruct_path(int start, int end); 
         void clear();
         bool step(int side, Queue &queue);

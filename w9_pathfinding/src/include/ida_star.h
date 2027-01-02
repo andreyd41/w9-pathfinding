@@ -1,5 +1,7 @@
 #pragma once
 
+#include <deque>
+
 #include "pf.h"
 
 
@@ -15,6 +17,6 @@ class IDAStar : public AbsPathFinder {
 
     private:
         int goal_;
-        double search(vector<int> &path, double g, double bound);
+        double search(vector<int>& path, double g, double bound, std::deque<NeighborBuffer>& buffers);
 };
  

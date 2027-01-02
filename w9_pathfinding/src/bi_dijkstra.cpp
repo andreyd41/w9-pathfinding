@@ -75,7 +75,7 @@ bool BiDijkstra::step(int side, Queue &queue, vector<Node> &nodes) {
 
     closedset_[node_id] = 1;
 
-    for (auto& [n, cost] : env->get_neighbors(node_id, side)) {
+    for (const auto& [n, cost] : env->neighbors(node_id, neighbor_buffer_, side)) {
         Node &nb = nodes[n];
         double new_cost = top.first + cost;
         if (nb.distance < 0 || nb.distance - new_cost > epsilon) {

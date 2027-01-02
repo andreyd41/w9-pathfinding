@@ -66,7 +66,7 @@ bool BiBFS::step(int side, std::queue<int> &queue, vector<Node> &nodes) {
     queue.pop();
     int d = nodes[node_id].distance + 1;
 
-    for (auto& [n, cost] : env->get_neighbors(node_id, side)) {
+    for (const auto& [n, cost] : env->neighbors(node_id, neighbor_buffer_, side)) {
         Node &nb = nodes[n];
         if (nb.distance < 0) {
             nb.distance = d;

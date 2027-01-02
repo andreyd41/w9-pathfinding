@@ -30,10 +30,11 @@ vector<int> BFS::find_path(int start, int end) {
     std::queue<int> queue;
     queue.push(start);
 
+    NeighborBuffer buffer;
     while (!queue.empty()) {
         int x = queue.front();
         queue.pop();
-        for (auto& [n, cost] : env->get_neighbors(x)) {
+        for (const auto& [n, cost] : env->neighbors(x, buffer)) {
             if (came_from_[n] < 0) {
                 came_from_[n] = x;
                 if (n == end)

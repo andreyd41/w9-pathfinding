@@ -29,6 +29,7 @@ namespace icts {
             int depth_;
             const ReservationTable* rt_;
             std::queue<dint> queue_;
+            NeighborBuffer neighbor_buffer_;
             std::set<dint> visited_;
 
             void update_data(int depth);

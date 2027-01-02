@@ -13,10 +13,11 @@ vector<int> IDAStar::find_path(int start, int goal, double max_distance) {
 
     double bound = env->estimate_distance(start, goal);
     vector<int> path = {start};
+    std::deque<NeighborBuffer> buffers;
     while (true) {
         if (bound > max_distance)
             return {};
-        double t = search(path, 0, bound);
+        double t = search(path, 0, bound, buffers);
         if (t == -2)
             return path;
         if (t == -1)
@@ -25,7 +26,7 @@ vector<int> IDAStar::find_path(int start, int goal, double max_distance) {
     }
 }
 
-double IDAStar::search(vector<int> &path, double g, double bound) {
+double IDAStar::search(vector<int>& path, double g, double bound, std::deque<NeighborBuffer>& buffers) {
     int node = path.back();
     double f = g + env->estimate_distance(node, goal_);
     if (f > bound)
@@ -33,11 +34,16 @@ double IDAStar::search(vector<int> &path, double g, double bound) {
     if (node == goal_)
         return -2;  // found
 
+    // Each depth keeps its neighbors while the recursive call explores a successor.
+    const size_t depth = path.size() - 1;
+    if (depth == buffers.size())
+        buffers.emplace_back();
+
     double min = -1; // inf
-    for (auto &[succ, cost] : env->get_neighbors(node)) {
+    for (const auto& [succ, cost] : env->neighbors(node, buffers[depth])) {
         if (std::ranges::find(path, succ) == path.end()) {
             path.push_back(succ);
-            double t = search(path, g + cost, bound);
+            double t = search(path, g + cost, bound, buffers);
             if (t == -2)
                 return -2;
             if (min == -1 || (t >= 0 && t < min))

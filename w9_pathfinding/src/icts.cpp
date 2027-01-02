@@ -21,15 +21,16 @@ void icts::ResumableBFS::update_data(int depth) {
         auto [time, node_id] = queue_.front();
         queue_.pop();
 
+        const auto moves = env_->neighbors(node_id, neighbor_buffer_, false, true);
         if (rt_) {
             const auto& reserved_edges = rt_->get_reserved_edges(time, node_id);
-            for (auto& [neighbor_id, cost] : env_->get_neighbors(node_id, false, true)) {
+            for (const auto& [neighbor_id, cost] : moves) {
                 if (!reserved_edges.contains(neighbor_id) && !rt_->is_reserved(time + 1, neighbor_id))
                     add_record(time + 1, neighbor_id, node_id);
             }
         }
         else {
-            for (auto& [neighbor_id, cost] : env_->get_neighbors(node_id, false, true))
+            for (const auto& [neighbor_id, cost] : moves)
                 add_record(time + 1, neighbor_id, node_id);
         }
 

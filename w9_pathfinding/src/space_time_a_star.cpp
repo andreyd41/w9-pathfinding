@@ -123,13 +123,14 @@ Path SpaceTimeAStar::find_path_with_depth_limit(
             continue;
         }
 
+        const auto moves = env->neighbors(n, neighbor_buffer_, false, true);
         if (!rt) {
-            for (auto &[node_id, cost] : env->get_neighbors(n, false, true))
+            for (const auto& [node_id, cost] : moves)
                 process_node(node_id, cost, current);
         }
         else {
             const auto& reserved_edges = rt->get_reserved_edges(t, n);
-            for (auto &[node_id, cost] : env->get_neighbors(n, false, true)) {
+            for (const auto& [node_id, cost] : moves) {
                 if (!reserved_edges.contains(node_id) && !rt->is_reserved(t + 1, node_id))
                     process_node(node_id, cost, current);
             }
@@ -177,13 +178,14 @@ Path SpaceTimeAStar::find_path_with_exact_length(
         if (f > current->f)
             continue;
 
+        const auto moves = env->neighbors(current->node_id, neighbor_buffer_, false, true);
         if (!rt) {
-            for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true))
+            for (const auto& [node_id, cost] : moves)
                 process_node(node_id, cost, current);
         }
         else {
             const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
-            for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
+            for (const auto& [node_id, cost] : moves) {
                 if (!reserved_edges.contains(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);
             }
@@ -239,13 +241,14 @@ Path SpaceTimeAStar::find_path_with_length_limit(
         if (f > current->f)
             continue;
 
+        const auto moves = env->neighbors(current->node_id, neighbor_buffer_, false, true);
         if (!rt) {
-            for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true))
+            for (const auto& [node_id, cost] : moves)
                 process_node(node_id, cost, current);
         }
         else {
             const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
-            for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
+            for (const auto& [node_id, cost] : moves) {
                 if (!reserved_edges.contains(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);
             }
