@@ -80,7 +80,7 @@ vector<CBS::Constraint> CBS::find_conflict(const SharedPaths& paths, bool find_r
                     continue;
 
                 int p2 = path[time];
-                if (!node_to_agents.count(p2))
+                if (!node_to_agents.contains(p2))
                     continue;
 
                 int p1 = path[time - 1];
@@ -210,7 +210,7 @@ vector<CBS::Constraint> CBS::split_conflict(
     return constraints;
 }
 
-void CBS::add_constraint(ReservationTable& rt, Conflict& c, bool reverse) {
+void CBS::add_constraint(ReservationTable& rt, const Conflict& c, bool reverse) {
     if (!reverse) {
         if (c.is_edge_conflict())
             rt.add_edge_constraint(c.time, c.node1, c.node2);
@@ -349,7 +349,7 @@ Path CBS::find_new_path(
         // If the left_landmark is outside the current path, the conflict is also outside
 
         // Rebuild the path starting from the last known landmark in the path
-        std::sort(landmarks.begin(), landmarks.end());
+        std::ranges::sort(landmarks);
         int last_landmark = 0;
         for (int time : landmarks) {
             if (time < (int)path.size())
@@ -396,7 +396,7 @@ Path CBS::find_new_path(
             );
             if (part.empty())
                 return {};
-            std::copy(part.begin(), part.end(), path.begin());
+            std::ranges::copy(part, path.begin());
         }
         else {
             path = st_a_star_.find_path_with_length_limit(
@@ -440,7 +440,7 @@ Path CBS::find_new_path(
             );
             if (part.empty())
                 return {};
-            std::copy(part.begin(), part.end(), path.begin() + left_landmark);
+            std::ranges::copy(part, path.begin() + left_landmark);
         }
         else {
             Path part = st_a_star_.find_path_with_length_limit(

@@ -10,7 +10,7 @@ class IDAStar : public AbsPathFinder {
         Env* env;
         IDAStar(Env* env);
 
-        vector<int> find_path(int start, int goal);
+        vector<int> find_path(int start, int goal) override;
         vector<int> find_path(int start, int goal, double max_distance);
 
     private:

@@ -1,4 +1,5 @@
 #include "include/icts.h"
+#include <ranges>
 #include <utility>
 
 
@@ -23,7 +24,7 @@ void icts::ResumableBFS::update_data(int depth) {
         if (rt_) {
             const auto& reserved_edges = rt_->get_reserved_edges(time, node_id);
             for (auto& [neighbor_id, cost] : env_->get_neighbors(node_id, false, true)) {
-                if (!reserved_edges.count(neighbor_id) && !rt_->is_reserved(time + 1, neighbor_id))
+                if (!reserved_edges.contains(neighbor_id) && !rt_->is_reserved(time + 1, neighbor_id))
                     add_record(time + 1, neighbor_id, node_id);
             }
         }
@@ -40,7 +41,7 @@ void icts::ResumableBFS::update_data(int depth) {
 void icts::ResumableBFS::add_record(int time, int node_id, int parent) {
     dint node = {time, node_id};
     data[node].push_back(parent);
-    if (!visited_.count(node)) {
+    if (!visited_.contains(node)) {
         queue_.push(node);
         visited_.insert(node);
     }
@@ -55,7 +56,7 @@ icts::MDD::MDD(ResumableBFS& bfs) : start(bfs.start), goal(bfs.goal), depth(bfs.
         dint nt = queue.front();
         queue.pop();
 
-        if (!bfs.data.count(nt) || visited.count(nt))
+        if (!bfs.data.contains(nt) || visited.contains(nt))
             continue;
 
         auto [time, node_id] = nt;
@@ -139,7 +140,7 @@ icts::MDD2::MDD2(MDD& mdd1, MDD& mdd2, bool edge_collision) :
         if (time < depth - 1)
             for (dint& positions : neighbors) {
                 pair<int, dint> key = {time + 1, positions};
-                if (visited.count(key))
+                if (visited.contains(key))
                     continue;
                 visited.insert(key);
                 queue.push(key);
@@ -213,10 +214,10 @@ void icts::MDD2::prune() {
 
 bool icts::MDD2::get_result_and_prune(int time, dint positions, std::map<pair<int, dint>, bool>& mem) {
     pair<int, dint> key = {time, positions};
-    if (mem.count(key))
+    if (mem.contains(key))
         return mem[key];
 
-    if (!data.count(key)) {
+    if (!data.contains(key)) {
         mem[key] = false;
         return false;
     }
@@ -247,7 +248,7 @@ bool icts::MDD2::get_result_and_prune(int time, dint positions, std::map<pair<in
     if (!indexes_to_delete.empty()) {
         vector<dint> next_positions_pruned;
         for (size_t i = 0; i < next_positions.size(); i++) {
-            if (!indexes_to_delete.count(i))
+            if (!indexes_to_delete.contains(i))
                 next_positions_pruned.push_back(next_positions[i]);
         }
 
@@ -322,8 +323,8 @@ vector<Path> icts::LowLevel::get_paths() {
     vector<Path> paths(num_agents_);
     for (int i = 0; i < num_agents_; i++) {
         vector<int> path;
-        for (size_t j = solution_.size(); j-- > 0;)
-            path.push_back(solution_[j][i]);
+        for (const auto& positions : std::views::reverse(solution_))
+            path.push_back(positions[i]);
 
         int goal = goals_[i];
         while (path.size() > 1 && path.back() == goal && path[path.size() - 2] == goal)
@@ -365,7 +366,7 @@ bool icts::LowLevel::explore(int time, vector<int>& positions, int target_depth,
         return positions == goals_;
 
     pair<int, vector<int>> key = {time, positions};
-    if (checked.count(key))
+    if (checked.contains(key))
         return false;
 
     if (high_resolution_clock::now() > terminate_time_)

@@ -53,7 +53,7 @@ and MAPF algorithms provided by this library.
 
         std::vector<std::pair<int, double>> get_neighbors(
             int node_id, bool reversed = false, bool include_self = false
-        );
+        ) const;
 
       Given a node_id, returns a list of neighboring nodes and the cost to reach each of them.
 

@@ -9,7 +9,7 @@ Path SpaceTimeAStar::reconstruct_path(int start, Node* node) {
         node = node->parent;
         path.push_back(node->node_id);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 
@@ -130,7 +130,7 @@ Path SpaceTimeAStar::find_path_with_depth_limit(
         else {
             const auto& reserved_edges = rt->get_reserved_edges(t, n);
             for (auto &[node_id, cost] : env->get_neighbors(n, false, true)) {
-                if (!reserved_edges.count(node_id) && !rt->is_reserved(t + 1, node_id))
+                if (!reserved_edges.contains(node_id) && !rt->is_reserved(t + 1, node_id))
                     process_node(node_id, cost, current);
             }
         }
@@ -184,7 +184,7 @@ Path SpaceTimeAStar::find_path_with_exact_length(
         else {
             const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
             for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
-                if (!reserved_edges.count(node_id) && !rt->is_reserved(time + 1, node_id))
+                if (!reserved_edges.contains(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);
             }
         }
@@ -246,7 +246,7 @@ Path SpaceTimeAStar::find_path_with_length_limit(
         else {
             const auto& reserved_edges = rt->get_reserved_edges(time, current->node_id);
             for (auto &[node_id, cost] : env->get_neighbors(current->node_id, false, true)) {
-                if (!reserved_edges.count(node_id) && !rt->is_reserved(time + 1, node_id))
+                if (!reserved_edges.contains(node_id) && !rt->is_reserved(time + 1, node_id))
                     process_node(node_id, cost, current);
             }
         }

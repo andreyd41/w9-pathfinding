@@ -1,3 +1,5 @@
+#include <algorithm>
+
 #include "include/graph.h"
 #define _unused(x) ((void)(x))
 
@@ -88,11 +90,11 @@ vector<vector<double>> Graph::get_coordinates() const {
     return coordinates_;
 }
 
-vector<pair<int, double>> Graph::get_neighbors(int node, bool reversed, bool include_self) {
+vector<pair<int, double>> Graph::get_neighbors(int node, bool reversed, bool include_self) const {
     vector<pair<int, double>> nb;
 
-    auto add_edges = [&] (vector<Edge> &edges) {
-        for (Edge &e : edges) {
+    auto add_edges = [&] (const vector<Edge> &edges) {
+        for (const Edge &e : edges) {
             if (include_self || e.node_id != node)
                 nb.push_back({e.node_id, e.cost});
         }
@@ -172,12 +174,21 @@ void Graph::reverse_inplace() {
 }
 
 bool Graph::adjacent(int v1, int v2) const {
-    for (const Edge &e : edges_[v1]) {
-        if (e.node_id == v2) {
-            return true;
-        }
+    if (v1 < 0 || v1 >= num_vertices_ || v2 < 0 || v2 >= num_vertices_)
+        return false;
+
+    auto has_edge = [this](int from, int to) {
+        const auto& edges = edges_[from];
+        return std::ranges::find(edges, to, &Edge::node_id) != edges.end();
+    };
+
+    if (directed_) {
+        return has_edge(v1, v2);
     }
-    return false;
+    else {
+        // Undirected edges can be stored in either direction.
+        return has_edge(v1, v2) || has_edge(v2, v1);
+    }
 }
 
 void Graph::set_edge_collision(bool b) {
@@ -187,7 +198,7 @@ void Graph::set_edge_collision(bool b) {
     Env::set_edge_collision(b);
 }
 
-void Graph::update_reversed_edges() {
+void Graph::update_reversed_edges() const {
     reversed_edges_.clear();
 
     reversed_edges_.resize(num_vertices_, vector<Edge>(0));

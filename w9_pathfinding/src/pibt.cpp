@@ -42,7 +42,7 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
     priority_.resize(num_agents_);
     for (size_t i = 0; i < num_agents_; ++i)
         priority_[i] = static_cast<double>(i) / num_agents_;
-    std::shuffle(priority_.begin(), priority_.end(), rng_);
+    std::ranges::shuffle(priority_, rng_);
 
     rrs_.clear();
     rrs_.reserve(num_agents_);
@@ -61,7 +61,7 @@ vector<Path> PIBT::mapf(vector<int> starts, vector<int> goals, int max_length) {
         }
 
         pos_.swap(next_pos_);
-        std::fill(next_pos_.begin(), next_pos_.end(), -1);
+        std::ranges::fill(next_pos_, -1);
     }
     rrs_.clear();
 

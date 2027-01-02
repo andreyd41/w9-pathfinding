@@ -38,9 +38,7 @@ class HexGrid : public GridEnv {
             friend Point operator + (const Point& a, const Point& b) {
                 return {a.x + b.x, a.y + b.y};
             }
-            bool operator == (const Point& p) const {
-                return x == p.x && y == p.y;
-            }
+            bool operator == (const Point&) const = default;
             std::string to_string() const {
                 return "(" + std::to_string(x) + ", " + std::to_string(y) + ")";
             }
@@ -83,14 +81,14 @@ class HexGrid : public GridEnv {
             set_option(passable_up_down_border, enabled);
         }
 
-        size_t size() const;
+        size_t size() const override;
         bool is_inside(const Point &p) const;
-        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false);
+        vector<pair<int, double>> get_neighbors(int node, bool reversed=false, bool include_self=false) const override;
         int get_node_id(const Point &p) const;
         Point get_coordinates(int node) const;
-        double estimate_distance(int v1, int v2) const;
-        std::string node_to_string(int v) const;
-        double calculate_cost(const Path& path);
+        double estimate_distance(int v1, int v2) const override;
+        std::string node_to_string(int v) const override;
+        double calculate_cost(const Path& path) override;
 
     private:
         bool passable_left_right_border = false, passable_up_down_border = false;

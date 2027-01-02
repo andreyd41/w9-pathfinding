@@ -23,7 +23,7 @@ class CBS : public AbsMAPF {
         int num_closed_nodes = 0;
 
         void set_seed(int seed);
-        vector<Path> mapf(vector<int> starts, vector<int> goals);
+        vector<Path> mapf(vector<int> starts, vector<int> goals) override;
         vector<Path> mapf(
             vector<int> starts,
             vector<int> goals,
@@ -55,17 +55,15 @@ class CBS : public AbsMAPF {
             Conflict(int time, int node1, int node2) :
                 time(time), node1(node1), node2(node2) {}
 
-            bool is_edge_conflict() {
+            bool is_edge_conflict() const {
                 return node2 >= 0;
             };
 
-            bool is_vertex_conflict() {
+            bool is_vertex_conflict() const {
                 return node2 < 0;
             };
 
-            bool operator == (const Conflict& c) const {
-                return time == c.time && node1 == c.node1 && node2 == c.node2;
-            }
+            bool operator == (const Conflict&) const = default;
         };
 
         struct Constraint {
@@ -116,7 +114,7 @@ class CBS : public AbsMAPF {
 
         vector<Constraint> find_conflict(const SharedPaths& paths, bool find_random, bool disjoint_splitting);
         vector<Constraint> split_conflict(const SharedPaths& paths, vector<int>& agent_ids, Conflict& conflict, bool disjoint_splitting);
-        void add_constraint(ReservationTable& rt, Conflict& c, bool reverse = false);
+        void add_constraint(ReservationTable& rt, const Conflict& c, bool reverse = false);
         vector<int> populate_reservation_table(ReservationTable& rt, CTNode& node, ConstraintTree& tree, int agent_id);
         bool low_level(CTNode &ct_node, ConstraintTree &tree, Agent &agent, ReservationTable& rt, int max_length);
         bool low_level_with_disjoint_splitting(CTNode &ct_node, ConstraintTree &tree, vector<Agent>& agents, ReservationTable& rt, int max_length);

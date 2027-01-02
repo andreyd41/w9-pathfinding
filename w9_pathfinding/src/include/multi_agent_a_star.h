@@ -17,7 +17,7 @@ namespace maas {
             Env* env;
             MultiAgentAStar(Env* env);
 
-            vector<Path> mapf(vector<int> starts, vector<int> goals);
+            vector<Path> mapf(vector<int> starts, vector<int> goals) override;
             vector<Path> mapf(
                 vector<int> starts,
                 vector<int> goals,

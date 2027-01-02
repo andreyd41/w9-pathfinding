@@ -35,7 +35,7 @@ double IDAStar::search(vector<int> &path, double g, double bound) {
 
     double min = -1; // inf
     for (auto &[succ, cost] : env->get_neighbors(node)) {
-        if (std::find(path.begin(), path.end(), succ) == path.end()) {
+        if (std::ranges::find(path, succ) == path.end()) {
             path.push_back(succ);
             double t = search(path, g + cost, bound);
             if (t == -2)

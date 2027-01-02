@@ -41,7 +41,7 @@ class Env {
         // Each neighbor is represented as a pair (neighbor_id, edge_cost).
         virtual vector<pair<int, double>> get_neighbors(
             int node, bool reversed=false, bool include_self=false
-        ) = 0;
+        ) const = 0;
 
         // Indicates whether the implementation provides a heuristic function (estimate_distance).
         virtual bool has_heuristic() const = 0;
@@ -55,10 +55,10 @@ class Env {
         virtual double calculate_cost(const Path& path);
 
         // Checks whether all consecutive node pairs in the path are connected by an edge.
-        bool is_valid_path(Path& path);
+        bool is_valid_path(const Path& path) const;
 
         // returns true if there is a path of length 1 from vertex v1 to vertex v2
-        virtual bool adjacent(int v1, int v2);
+        virtual bool adjacent(int v1, int v2) const;
 
         virtual std::string node_to_string(int v) const;
         void print_path(const Path& path) const;
@@ -110,11 +110,11 @@ class Env {
 class GridEnv : public Env {
 
     public:
-        size_t size() const {
+        size_t size() const override {
             return weights_.size();
         }
 
-        bool has_heuristic() const {
+        bool has_heuristic() const override {
             return true;
         }
 
@@ -143,7 +143,7 @@ class GridEnv : public Env {
         }
 
         void clear_weights() {
-            std::fill(weights_.begin(), weights_.end(), 1);
+            std::ranges::fill(weights_, 1);
             min_weight_ = 1;
             mark_changed();
         }

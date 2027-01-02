@@ -30,7 +30,7 @@ Path ResumableBFS::reconstruct_path(int node_id) {
         path.push_back(p);
         p = nodes_[p].parent;
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 
@@ -92,7 +92,7 @@ Path ResumableAStar::reconstruct_path(int node_id) {
         path.push_back(p);
         p = nodes_[p].parent;
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 
@@ -173,7 +173,7 @@ Path ResumableDijkstra::reconstruct_path(int node_id) {
         path.push_back(p);
         p = nodes_[p].parent;
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 

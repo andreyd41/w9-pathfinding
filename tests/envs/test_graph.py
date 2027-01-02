@@ -37,6 +37,22 @@ class TestGraph(unittest.TestCase):
         self.assertEqual(graph.get_neighbors(1), [(0, 5)])
         self.assertEqual(graph.get_neighbors(2), [(0, 4), (0, 6)])
 
+    def test_adjacent_with_directed_graph(self):
+        graph = Graph(3, directed=True, edges=[(0, 1), (1, 2), (1, 1)])
+
+        self.assertTrue(graph.adjacent(0, 1))
+        self.assertFalse(graph.adjacent(1, 0))
+        self.assertFalse(graph.adjacent(0, 2))
+        self.assertTrue(graph.adjacent(1, 1))
+        self.assertFalse(graph.adjacent(0, 0))
+
+    def test_adjacent_with_undirected_graph(self):
+        graph = Graph(3, directed=False, edges=[(0, 1), (1, 2)])
+
+        self.assertTrue(graph.adjacent(0, 1))
+        self.assertTrue(graph.adjacent(1, 0))
+        self.assertFalse(graph.adjacent(0, 2))
+
     def test_reverse_inplace(self):
         graph = Graph(5)
         graph.reverse(inplace=True)

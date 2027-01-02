@@ -9,9 +9,9 @@ cdef extern from "env.h":
         Env() except +
         size_t size()
         double calculate_cost(const vector[int]&)
-        bool is_valid_path(vector[int])
-        vector[pair[int, double]] get_neighbors(int, bool, bool)
-        bool adjacent(int, int)
+        bool is_valid_path(const vector[int]&) const
+        vector[pair[int, double]] get_neighbors(int, bool, bool) const
+        bool adjacent(int, int) const
         void set_edge_collision(bool)
         bool edge_collision()
         bool has_heuristic()

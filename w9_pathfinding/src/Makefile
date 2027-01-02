@@ -1,4 +1,4 @@
-FLAGS = -std=c++17 -Wall
+FLAGS = -std=c++20 -Wall
 EXE = test
 SRC = *.cpp
 

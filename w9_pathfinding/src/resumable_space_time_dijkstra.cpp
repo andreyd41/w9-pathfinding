@@ -97,7 +97,7 @@ ResumableSpaceTimeDijkstra::Node* ResumableSpaceTimeDijkstra::search(int goal, i
             else {
                 const auto& reserved_edges = rt_->get_reserved_edges(t, n);
                 for (auto &[node_id, cost] : env->get_neighbors(n, false, true)) {
-                    if (!reserved_edges.count(node_id) && !rt_->is_reserved(t + 1, node_id))
+                    if (!reserved_edges.contains(node_id) && !rt_->is_reserved(t + 1, node_id))
                         process_node(node_id, cost, current);
                 }
             }
@@ -126,6 +126,6 @@ Path ResumableSpaceTimeDijkstra::reconstruct_path(Node* node) {
         node = node->parent;
         path.push_back(node->node_id);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }

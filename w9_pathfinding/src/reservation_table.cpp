@@ -44,10 +44,10 @@ void ReservationTable::add_semi_static_constraint(int time, int node_id) {
 }
 
 bool ReservationTable::is_reserved(int time, int node_id) const {
-    if (vertex_constraints_.count(state_key(node_id, time)))
+    if (vertex_constraints_.contains(state_key(node_id, time)))
         return true;
 
-    if (semi_static_constraints_.count(node_id)) {
+    if (semi_static_constraints_.contains(node_id)) {
         if (semi_static_constraints_.at(node_id) <= time)
             return true;
     }
@@ -57,7 +57,7 @@ bool ReservationTable::is_reserved(int time, int node_id) const {
 
 bool ReservationTable::is_reserved_edge(int time, int n1, int n2) const {
     auto it = edge_constraints_.find(state_key(n1, time));
-    return it != edge_constraints_.end() && it->second.count(n2);
+    return it != edge_constraints_.end() && it->second.contains(n2);
 }
 
 const std::unordered_set<int>& ReservationTable::get_reserved_edges(int time, int node_id) const {
@@ -100,7 +100,7 @@ void ReservationTable::add_path(
 
 int ReservationTable::last_time_reserved(int node_id) const {
     for (int time = max_time_; time >= 0; time--) {
-        if (vertex_constraints_.count(state_key(node_id, time))) {
+        if (vertex_constraints_.contains(state_key(node_id, time))) {
             return time;
         }
     }

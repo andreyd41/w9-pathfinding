@@ -1,3 +1,5 @@
+#include <ranges>
+
 #include "include/components.h"
 
 
@@ -17,22 +19,9 @@ vector<int> dfs_sort_(Env* env) {
     vector<bool> visited(env_size, false);
     vector<int> order;
 
-    int offset = 0;
-    while (true) {
-
-        int start = -1;
-        for (int i = offset; i < env_size; i++) {
-            if (!visited[i]) {
-                start = i;
-                offset = i + 1;
-                break;
-            }
-        }
-
-        if (start == -1)
-            break;
-
-        dfs_with_order_(env, visited, order, start);
+    for (int start : std::views::iota(0, env_size)) {
+        if (!visited[start])
+            dfs_with_order_(env, visited, order, start);
     }
 
     return order;
@@ -63,29 +52,15 @@ vector<int> find_component_(Env* env, vector<bool> &visited, int start) {
 vector<vector<int>> find_scc(Env* env) {
     // Kosaraju's algorithm
 
-    vector<int> order = dfs_sort_(env);
-    std::reverse(order.begin(), order.end());
+    const vector<int> order = dfs_sort_(env);
 
     int env_size = env->size();
     vector<bool> visited(env_size, false);
     vector<vector<int>> scc;
 
-    int offset = 0;
-    while (true) {
-
-        int start = -1;
-        for (int i = offset; i < env_size; i++) {
-            if (!visited[order[i]]) {
-                start = order[i];
-                offset = i + 1;
-                break;
-            }
-        }
-
-        if (start == -1)
-            break;
-
-        scc.push_back(find_component_(env, visited, start));
+    for (int start : std::views::reverse(order)) {
+        if (!visited[start])
+            scc.push_back(find_component_(env, visited, start));
     }
 
     return scc;
@@ -98,22 +73,9 @@ vector<vector<int>> find_components(Env* env) {
     vector<bool> visited(env_size, false);
     vector<vector<int>> components;
 
-    int offset = 0;
-    while (true) {
-
-        int start = -1;
-        for (int i = offset; i < env_size; i++) {
-            if (!visited[i]) {
-                start = i;
-                offset = i + 1;
-                break;
-            }
-        }
-
-        if (start == -1)
-            break;
-
-        components.push_back(find_component_(env, visited, start));
+    for (int start : std::views::iota(0, env_size)) {
+        if (!visited[start])
+            components.push_back(find_component_(env, visited, start));
     }
 
     return components;

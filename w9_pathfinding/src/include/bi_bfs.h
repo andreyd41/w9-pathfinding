@@ -22,7 +22,7 @@ class BiBFS : public AbsPathFinder {
         Env* env;
         BiBFS(Env* env);
 
-        vector<int> find_path(int start, int end);
+        vector<int> find_path(int start, int end) override;
 
     private:
         vector<Node> forward_nodes_, backward_nodes_;

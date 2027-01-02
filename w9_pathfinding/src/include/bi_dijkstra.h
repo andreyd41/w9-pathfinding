@@ -25,7 +25,7 @@ class BiDijkstra : public AbsPathFinder {
         Env* env;
         BiDijkstra(Env* env);
 
-        vector<int> find_path(int start, int end);
+        vector<int> find_path(int start, int end) override;
 
     private:
         double epsilon = 0.000001;

@@ -115,7 +115,7 @@ namespace icts {
             int num_generated_nodes = 0;
             int num_closed_nodes = 0;
 
-            vector<Path> mapf(vector<int> starts, vector<int> goals);
+            vector<Path> mapf(vector<int> starts, vector<int> goals) override;
             vector<Path> mapf(
                 vector<int> starts,
                 vector<int> goals,
