@@ -126,6 +126,6 @@ Path ResumableSpaceTimeDijkstra::reconstruct_path(Node* node) {
         node = node->parent;
         path.push_back(node->node_id);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }

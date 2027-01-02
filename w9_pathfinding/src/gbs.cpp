@@ -6,7 +6,7 @@ GBS::GBS(Env* env) : env(env) {
 }
 
 void GBS::clear() {
-    std::fill(came_from_.begin(), came_from_.end(), -1);
+    std::ranges::fill(came_from_, -1);
 }
 
 vector<int> GBS::reconstruct_path(int start, int end) {
@@ -16,7 +16,7 @@ vector<int> GBS::reconstruct_path(int start, int end) {
         p = came_from_[p];
         path.push_back(p);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 

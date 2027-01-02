@@ -1,4 +1,5 @@
 #include "include/icts.h"
+#include <ranges>
 #include <utility>
 
 
@@ -322,8 +323,8 @@ vector<Path> icts::LowLevel::get_paths() {
     vector<Path> paths(num_agents_);
     for (int i = 0; i < num_agents_; i++) {
         vector<int> path;
-        for (size_t j = solution_.size(); j-- > 0;)
-            path.push_back(solution_[j][i]);
+        for (const auto& positions : std::views::reverse(solution_))
+            path.push_back(positions[i]);
 
         int goal = goals_[i];
         while (path.size() > 1 && path.back() == goal && path[path.size() - 2] == goal)

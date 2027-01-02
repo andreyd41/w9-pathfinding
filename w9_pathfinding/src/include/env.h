@@ -143,7 +143,7 @@ class GridEnv : public Env {
         }
 
         void clear_weights() {
-            std::fill(weights_.begin(), weights_.end(), 1);
+            std::ranges::fill(weights_, 1);
             min_weight_ = 1;
             mark_changed();
         }

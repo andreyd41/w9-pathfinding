@@ -40,7 +40,7 @@ vector<int> BiBFS::reconstruct_path(int start, int end) {
         p = forward_nodes_[p].parent;
         path.push_back(p);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
 
     // from middle to end
     p = middle_point;

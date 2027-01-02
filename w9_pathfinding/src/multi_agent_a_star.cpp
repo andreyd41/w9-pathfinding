@@ -245,7 +245,7 @@ vector<Path> maas::AStarSolver::reconstruct_paths(int node_id) {
 
     for (int i = 0; i < num_agents_; i++) {
         vector<int>& path = paths[i];
-        std::reverse(path.begin(), path.end());
+        std::ranges::reverse(path);
 
         int goal = agents_[i].goal;
         while (path.size() > 1 && path.back() == goal && path[path.size() - 2] == goal)

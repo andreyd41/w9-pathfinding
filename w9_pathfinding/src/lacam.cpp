@@ -11,7 +11,7 @@ LaCAM::Node::Node(vector<int>&& agent_positions, vector<double>&& agent_prioriti
     : positions(std::move(agent_positions)), priorities(std::move(agent_priorities)),
       agent_order(positions.size()) {
     std::iota(agent_order.begin(), agent_order.end(), 0);
-    std::sort(agent_order.begin(), agent_order.end(), [this](int a, int b) {
+    std::ranges::sort(agent_order, [this](int a, int b) {
         return priorities[a] > priorities[b];
     });
 }
@@ -64,7 +64,7 @@ vector<Path> LaCAM::mapf(vector<int> starts, vector<int> goals, int max_length, 
     vector<double> priorities(num_agents);
     for (size_t i = 0; i < num_agents; ++i)
         priorities[i] = static_cast<double>(i) / num_agents;
-    std::shuffle(priorities.begin(), priorities.end(), rng_);
+    std::ranges::shuffle(priorities, rng_);
 
     // The DFS stack is also the path from the start to the current configuration.
     vector<Node> stack;
@@ -134,7 +134,7 @@ void LaCAM::add_next_constraints(Node& node, const Constraints& constraints) {
     const int position = node.positions[agent];
     auto neighbors = env->get_neighbors(position);
     neighbors.emplace_back(position, 0);  // LaCAM always allows waiting.
-    std::shuffle(neighbors.begin(), neighbors.end(), rng_);
+    std::ranges::shuffle(neighbors, rng_);
 
     for (const auto& [destination, cost] : neighbors) {
         Constraints& child = node.constraints.emplace_back(constraints);
@@ -194,7 +194,7 @@ vector<int> LaCAM::pibt(const Node& node, const Constraints& constraints) {
                 add_candidate(destination);
         }
         add_candidate(position);  // Wait.
-        std::sort(candidates.begin(), candidates.end());
+        std::ranges::sort(candidates);
 
         for (const auto& [score, destination] : candidates) {
             if (!reserve(agent, destination))

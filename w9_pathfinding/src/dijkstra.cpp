@@ -17,7 +17,7 @@ vector<int> Dijkstra::reconstruct_path(int start, int end) {
         p = nodes_[p].parent;
         path.push_back(p);
     }
-    std::reverse(path.begin(), path.end());
+    std::ranges::reverse(path);
     return path;
 }
 
